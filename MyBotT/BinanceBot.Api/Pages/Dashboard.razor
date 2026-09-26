@@ -1,0 +1,1460 @@
+@page "/"
+@using Microsoft.AspNetCore.SignalR.Client
+@using BinanceBot.Core.Interfaces
+@using BinanceBot.Core.Models
+@using BinanceBot.Core.Services
+@using BinanceBot.ML.Models
+@using BinanceBot.Data
+@using BinanceBot.Data.Models
+@using Microsoft.EntityFrameworkCore
+@inject NavigationManager Nav
+@inject BotDbContext Db
+@inject IBinanceService Binance
+@inject IDemoTrader DemoTrader
+@inject TradingEngine Engine
+@inject IJSRuntime JS
+@inject ILogger<Dashboard> Logger
+@implements IAsyncDisposable
+
+<PageTitle>Binance Trading Bot — Live Dashboard</PageTitle>
+
+<div class="dashboard">
+
+    <!-- Header -->
+    <header class="dash-header">
+        <div class="header-left">
+            <i class="fa-solid fa-robot header-icon"></i>
+            <h1>Binance Trading Bot</h1>
+            <span class="mode-badge @(Mode == "Demo" ? "badge-demo" : "badge-live")">
+                @Mode MODE
+            </span>
+            <nav class="header-nav">
+                <a href="/" class="header-nav-link nav-link-active">
+                    <i class="fa-solid fa-chart-line"></i> Live Dashboard
+                </a>
+                <a href="/wallet" class="header-nav-link">
+                    <i class="fa-solid fa-wallet"></i> Binance Wallet
+                </a>
+            </nav>
+        </div>
+        <div class="header-right">
+            <span class="status-dot @(IsConnected ? "dot-green" : "dot-red")"></span>
+            <span class="status-label">@(IsConnected ? "Live Connected" : "Connecting...")</span>
+        </div>
+    </header>
+
+    <!-- Active Trading Pair Tabs Bar -->
+    <div class="pair-selector-bar">
+        <span class="pair-bar-label"><i class="fa-solid fa-coins"></i> Active Coins:</span>
+        <div class="pair-tabs-list">
+            @foreach (var pair in ActiveTradingPairs)
+            {
+                var isSelected = pair.Equals(SelectedSymbol, StringComparison.OrdinalIgnoreCase);
+                <button class="pair-tab-btn @(isSelected ? "pair-tab-active" : "")"
+                        @onclick="() => SwitchTradingPairAsync(pair)"
+                        title="Click to view @pair chart, live price, and predictions">
+                    <span class="pair-tab-dot"></span>
+                    @pair
+                    @if (HasOpenPosition(pair))
+                    {
+                        <span class="pair-pos-indicator" title="Open Trade Active">●</span>
+                    }
+                </button>
+            }
+        </div>
+    </div>
+
+    <!-- Price Bar -->
+    <div class="price-bar">
+        <div class="price-item">
+            <span class="price-label">@SelectedSymbol Live</span>
+            <span class="price-value">@FormatPrice(CurrentPrice)</span>
+            <span class="price-change @(Change24h >= 0 ? "change-pos" : "change-neg")">
+                @(Change24h >= 0 ? "▲" : "▼") @Math.Abs(Change24h).ToString("F2")%
+            </span>
+        </div>
+        <div class="price-item">
+            <span class="price-label">Virtual Demo Balance</span>
+            <span class="price-value">$@VirtualBalance.ToString("N2")</span>
+        </div>
+        <div class="price-item">
+            <span class="price-label">Daily Realized P&amp;L</span>
+            <span class="price-value @(DailyPnL >= 0 ? "change-pos" : "change-neg")">
+                @(DailyPnL >= 0 ? "+" : "")$@DailyPnL.ToString("N2")
+            </span>
+        </div>
+        <div class="price-item">
+            <span class="price-label">@SelectedSymbol Position Status</span>
+            <span class="price-value" style="font-size: 16px; margin-top: 4px;">
+                @if (ActivePos != null && ActivePos.Symbol.Equals(SelectedSymbol, StringComparison.OrdinalIgnoreCase))
+                {
+                    <span class="text-green"><i class="fa-solid fa-circle-play"></i> IN TRADE (@ActivePos.Side)</span>
+                }
+                else
+                {
+                    <span style="color: var(--text-muted);"><i class="fa-solid fa-magnifying-glass"></i> Scanning @SelectedSymbol</span>
+                }
+            </span>
+        </div>
+    </div>
+
+    <!-- 🤖 AUTO-TRADING MASTER CONTROL PANEL -->
+    <div class="autotrade-card">
+        <div class="autotrade-header">
+            <div class="autotrade-title-area">
+                <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 20px; color: var(--accent);"></i>
+                <div>
+                    <div style="font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                        Auto-Trade Feature ("Buy Low, Sell High")
+                        @if (AutoTradeEnabled)
+                        {
+                            <span class="autotrade-badge-on">
+                                <i class="fa-solid fa-bolt"></i> AUTO-TRADING ON
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="autotrade-badge-off">
+                                <i class="fa-solid fa-pause"></i> MANUAL MODE (OFF)
+                            </span>
+                        }
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
+                        When enabled, the bot automatically buys on low dips when confidence &ge; @MinConfidence% and sells on high peaks / Take Profit (+4%).
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                @if (AutoTradeEnabled)
+                {
+                    <button class="btn-toggle-autotrade-off" @onclick="ToggleAutoTrade">
+                        <i class="fa-solid fa-toggle-on" style="color: #4ade80; font-size: 14px;"></i> Turn OFF Auto-Trade
+                    </button>
+                }
+                else
+                {
+                    <button class="btn-toggle-autotrade-on" @onclick="ToggleAutoTrade">
+                        <i class="fa-solid fa-toggle-off" style="font-size: 14px;"></i> Enable Auto-Trade Now
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- Confidence Threshold Selector -->
+        <div class="confidence-selector-row">
+            <span style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">
+                Min Success Prediction Target:
+            </span>
+            @foreach (var threshold in new double[] { 60, 65, 70, 75, 80 })
+            {
+                <button class="conf-pill-btn @(Math.Abs(MinConfidence - threshold) < 0.1 ? "conf-pill-active" : "")"
+                        @onclick="() => SetConfidence(threshold)">
+                    &ge; @threshold%
+                </button>
+            }
+            <span style="font-size: 11px; color: var(--text-secondary); margin-left: 8px;">
+                (Trades trigger automatically when ML confidence &ge; <strong>@MinConfidence.ToString("F0")%</strong>)
+            </span>
+        </div>
+
+        <!-- ⏱️ Timeframe / Trade Speed Selector -->
+        <div class="confidence-selector-row" style="margin-top: 10px;">
+            <span style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">
+                <i class="fa-regular fa-clock" style="color: #60a5fa;"></i> Trade Timeframe (Speed):
+            </span>
+            @foreach (var tf in new[] { "1m", "3m", "5m", "15m" })
+            {
+                var label = tf switch
+                {
+                    "1m" => "⚡ 1m (Ultra Scalp)",
+                    "3m" => "⚡ 3m (Fast Scalp)",
+                    "5m" => "⚡ 5m (High Volatility)",
+                    "15m" => "🕒 15m (Standard)",
+                    _ => tf
+                };
+                <button class="conf-pill-btn @(Timeframe.Equals(tf, StringComparison.OrdinalIgnoreCase) ? "conf-pill-active" : "")"
+                        @onclick="() => ChangeTimeframeAsync(tf)"
+                        title="Set candle analysis and take profit speed to @tf">
+                    @label
+                </button>
+            }
+            <span style="font-size: 11px; color: var(--text-secondary); margin-left: 8px;">
+                (Use <strong>1m or 5m</strong> for volatile coins to scalp quick profits!)
+            </span>
+        </div>
+
+        <!-- 🎯 Target Take Profit Selector -->
+        <div class="confidence-selector-row" style="margin-top: 10px;">
+            <span style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">
+                <i class="fa-solid fa-bullseye" style="color: #4ade80;"></i> Target Take Profit (%):
+            </span>
+            @foreach (var tp in new double[] { 1.0, 1.5, 2.0, 3.0, 4.0, 5.0 })
+            {
+                <button class="conf-pill-btn @(Math.Abs(TakeProfitPercent - tp) < 0.05 ? "conf-pill-active" : "")"
+                        @onclick="() => ChangeTakeProfitAsync(tp)"
+                        title="Target Take Profit @tp%">
+                    +@tp.ToString("F1")%
+                </button>
+            }
+            <span style="font-size: 11px; color: var(--text-secondary); margin-left: 8px;">
+                (Target profit: <strong>+@TakeProfitPercent.ToString("F1")%</strong>)
+            </span>
+        </div>
+
+        <!-- 💵 Order Spend Amount Selector (Configurable Trading Budget) -->
+        <div class="confidence-selector-row" style="margin-top: 10px;">
+            <span style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">
+                <i class="fa-solid fa-dollar-sign" style="color: #facc15;"></i> Trade Amount (USDT):
+            </span>
+            @foreach (var amt in new decimal[] { 5m, 10m, 25m, 50m, 100m, 250m })
+            {
+                <button class="conf-pill-btn @(Math.Abs(TradeAmountUsdt - amt) < 0.01m ? "conf-pill-active" : "")"
+                        @onclick="() => SetTradeAmountAsync(amt)"
+                        title="Set order spend amount to $@amt.ToString("N0") USDT">
+                    $@amt.ToString("N0")
+                </button>
+            }
+            <div style="display: inline-flex; align-items: center; gap: 4px; margin-left: 6px;">
+                <input type="number" class="amount-custom-inline" min="1" max="10000" step="1"
+                       placeholder="Custom $"
+                       @bind="CustomAmountInput"
+                       @bind:event="oninput"
+                       @onkeydown="HandleCustomAmountKey" />
+                <button class="conf-pill-btn" @onclick="ApplyCustomAmount" title="Apply custom trading amount">Set</button>
+            </div>
+            <span style="font-size: 11px; color: var(--text-secondary); margin-left: 8px;">
+                (Default spend per trade: <strong>$@TradeAmountUsdt.ToString("N2") USDT</strong>)
+            </span>
+        </div>
+
+        <!-- Strategy Conditions Monitor -->
+        <div class="strategy-conditions-grid">
+            <div class="cond-card">
+                <span class="cond-label">1. Auto-Trade Switch</span>
+                <span class="cond-value @(AutoTradeEnabled ? "cond-met" : "cond-wait")">
+                    @(AutoTradeEnabled ? "ACTIVE (ENABLED)" : "OFF (MANUAL)")
+                </span>
+            </div>
+            <div class="cond-card">
+                <span class="cond-label">2. ML Signal Target</span>
+                <span class="cond-value @(CurrentPrediction?.Direction == "UP" ? "cond-met" : "cond-wait")">
+                    @(CurrentPrediction?.Direction == "UP" ? "UP (BUY SIGNAL)" : (CurrentPrediction?.Direction ?? "WAITING"))
+                </span>
+            </div>
+            <div class="cond-card">
+                <span class="cond-label">3. Confidence Target (&ge; @MinConfidence%)</span>
+                <span class="cond-value @((CurrentPrediction?.Confidence ?? 0) >= (float)MinConfidence ? "cond-met" : "cond-wait")">
+                    @((CurrentPrediction?.Confidence ?? 0).ToString("F0"))%
+                    @if ((CurrentPrediction?.Confidence ?? 0) >= (float)MinConfidence)
+                    {
+                        <span>(TARGET MET)</span>
+                    }
+                    else
+                    {
+                        <span>(NEEDS @MinConfidence%)</span>
+                    }
+                </span>
+            </div>
+            <div class="cond-card">
+                <span class="cond-label">4. Buy on Low (RSI &le; 58)</span>
+                <span class="cond-value @((CurrentPrediction?.RsiValue ?? 50) <= 58 ? "cond-met" : "cond-wait")">
+                    RSI @((CurrentPrediction?.RsiValue ?? 50).ToString("F1"))
+                    @if ((CurrentPrediction?.RsiValue ?? 50) <= 58)
+                    {
+                        <span>(LOW DIP / VALUE)</span>
+                    }
+                    else
+                    {
+                        <span>(PEAK / OVERBOUGHT)</span>
+                    }
+                </span>
+            </div>
+            <div class="cond-card">
+                <span class="cond-label">5. Sell on High Target</span>
+                <span class="cond-value" style="color: #60a5fa;">
+                    TP: +@TakeProfitPercent.ToString("F1")% on @Timeframe | Peak RSI &gt; 72
+                </span>
+            </div>
+        </div>
+
+        <!-- Live Strategy Status Ticker -->
+        <div class="autotrade-status-ticker">
+            <i class="fa-solid fa-circle-info" style="color: var(--accent);"></i>
+            <span><strong>Live Engine Status:</strong> @StatusMessage</span>
+        </div>
+    </div>
+
+    <!-- Interactive TradingView Chart -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <div class="chart-title-group">
+                <div class="chart-title">
+                    <i class="fa-solid fa-chart-candlestick" style="color: var(--accent);"></i>
+                    @SelectedSymbol Live Candlestick &amp; Trade Markers
+                </div>
+                <span class="chart-timeframe">@Timeframe Candles</span>
+            </div>
+            <div class="chart-legend">
+                <div class="legend-item"><span class="legend-dot dot-entry"></span> Entry Price</div>
+                <div class="legend-item"><span class="legend-dot dot-tp"></span> Take Profit (+@TakeProfitPercent.ToString("F1")%)</div>
+                <div class="legend-item"><span class="legend-dot dot-sl"></span> Stop Loss (-@StopLossPercent.ToString("F1")%)</div>
+            </div>
+        </div>
+        <div class="chart-container-box" id="tradingview-chart"></div>
+    </div>
+
+    <!-- Active Open Position Card -->
+    <div class="card position-card">
+        @if (ActivePos != null)
+        {
+            <div class="pos-active-header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="pos-badge-live">● ACTIVE POSITION</span>
+                    <strong style="font-size: 15px;">@ActivePos.Symbol (@ActivePos.Side)</strong>
+                    <span style="font-size: 12px; color: var(--text-secondary);">Opened at @ActivePos.EnteredAt.ToLocalTime().ToString("HH:mm:ss") via @ActivePos.Strategy</span>
+                </div>
+                <div class="pos-actions">
+                    <button class="btn-close-pos" @onclick="ExecuteManualClose" title="Take Profit or Close Immediately">
+                        <i class="fa-solid fa-xmark"></i> Close Trade Now
+                    </button>
+                </div>
+            </div>
+
+            <div class="pos-grid">
+                <div class="pos-metric">
+                    <span class="pos-metric-label">Entry Price</span>
+                    <span class="pos-metric-val">@FormatPrice(ActivePos.EntryPrice)</span>
+                </div>
+                <div class="pos-metric">
+                    <span class="pos-metric-label">Current Price</span>
+                    <span class="pos-metric-val">@FormatPrice(CurrentPrice)</span>
+                </div>
+                <div class="pos-metric">
+                    <span class="pos-metric-label">Target Take Profit (+@TakeProfitPercent.ToString("F1")%)</span>
+                    <span class="pos-metric-val text-green">@FormatPrice(ActivePos.TakeProfitPrice)</span>
+                </div>
+                <div class="pos-metric">
+                    <span class="pos-metric-label">Stop Loss (-@StopLossPercent.ToString("F1")%)</span>
+                    <span class="pos-metric-val text-red">@FormatPrice(ActivePos.StopLossPrice)</span>
+                </div>
+                <div class="pos-metric">
+                    <span class="pos-metric-label">Position Quantity</span>
+                    <span class="pos-metric-val">@ActivePos.Quantity.ToString("G") @ActivePos.Symbol.Replace("USDT", "")</span>
+                </div>
+                <div class="pos-metric" style="background: rgba(99,102,241,0.1); border-color: rgba(99,102,241,0.3);">
+                    <span class="pos-metric-label">Live Floating P&amp;L</span>
+                    <span class="pos-metric-val pos-pnl-large @(ActivePos.UnrealizedPnL >= 0 ? "text-green" : "text-red")">
+                        @(ActivePos.UnrealizedPnL >= 0 ? "+" : "")$@ActivePos.UnrealizedPnL.ToString("N2")
+                        (@(ActivePos.UnrealizedPnLPercent >= 0 ? "+" : "")@ActivePos.UnrealizedPnLPercent.ToString("F2")%)
+                    </span>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px;">
+                        <i class="fa-solid fa-shield-halved" style="color: var(--accent); margin-right: 6px;"></i>
+                        No Active Trade Open
+                    </div>
+                    <div style="color: var(--text-secondary); font-size: 12px;">
+                        @if (AutoTradeEnabled)
+                        {
+                            <span>Auto-Trade is ON. The bot will automatically buy when ML prediction is UP with &ge; @MinConfidence% confidence and RSI is in a low dip (&le; 58).</span>
+                        }
+                        else
+                        {
+                            <span>Auto-Trade is OFF. Enable Auto-Trade above or click "Test Demo Buy Now" to place a manual test trade.</span>
+                        }
+                    </div>
+                </div>
+                <div>
+                    <button class="btn-test-buy" @onclick="ExecuteManualBuy">
+                        <i class="fa-solid fa-bolt"></i> Test Demo Buy Now ($5.00)
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+
+        <!-- Prediction Panel -->
+        <div class="card prediction-card">
+            <div class="card-header">
+                <i class="fa-solid fa-brain"></i> ML Prediction
+                <span class="card-sub">@CurrentPrediction?.Symbol — 15m</span>
+            </div>
+
+            @if (CurrentPrediction != null)
+            {
+                <div class="direction-display direction-@CurrentPrediction.Direction.ToLower()">
+                    <i class="fa-solid @DirectionIcon"></i>
+                    <span class="direction-text">@CurrentPrediction.Direction</span>
+                </div>
+
+                <div class="confidence-bar-wrapper">
+                    <span class="conf-label">Confidence</span>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" style="width: @CurrentPrediction.Confidence%"></div>
+                    </div>
+                    <span class="conf-value">@CurrentPrediction.Confidence.ToString("F0")%</span>
+                </div>
+
+                <div class="reasoning">@CurrentPrediction.Reasoning</div>
+            }
+            else
+            {
+                <div class="no-data">Waiting for prediction...</div>
+            }
+        </div>
+
+        <!-- Risk Panel -->
+        <div class="card risk-card">
+            <div class="card-header">
+                <i class="fa-solid fa-shield-halved"></i> Risk Level
+            </div>
+
+            @if (CurrentPrediction != null)
+            {
+                <div class="risk-display risk-@CurrentPrediction.RiskLevel.ToLower()">
+                    <i class="fa-solid @RiskIcon"></i>
+                    <span class="risk-text">@CurrentPrediction.RiskLevel</span>
+                </div>
+                <div class="risk-details">
+                    <div class="risk-row">
+                        <span>ATR</span><span>@CurrentPrediction.AtrValue.ToString("F0")</span>
+                    </div>
+                    <div class="risk-row">
+                        <span>RSI</span><span>@CurrentPrediction.RsiValue.ToString("F1")</span>
+                    </div>
+                    <div class="risk-row">
+                        <span>Circuit Breaker</span>
+                        <span class="@(CircuitBreakerTripped ? "text-red" : "text-green")">
+                            @(CircuitBreakerTripped ? "TRIPPED" : "OK")
+                        </span>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="no-data">Awaiting data...</div>
+            }
+        </div>
+
+        <!-- Bot Controls -->
+        <div class="card controls-card">
+            <div class="card-header">
+                <i class="fa-solid fa-sliders"></i> Controls &amp; Testing
+            </div>
+            <div class="controls-row" style="margin-bottom: 12px;">
+                <button class="btn btn-green" @onclick="ResumeBot" disabled="@(!BotPaused)">
+                    <i class="fa-solid fa-play"></i> Start
+                </button>
+                <button class="btn btn-yellow" @onclick="PauseBot" disabled="@BotPaused">
+                    <i class="fa-solid fa-pause"></i> Pause
+                </button>
+                <button class="btn btn-red" @onclick="EmergencyStop">
+                    <i class="fa-solid fa-stop"></i> Stop
+                </button>
+            </div>
+            <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                <button class="btn-test-buy" style="flex: 1; justify-content: center;" @onclick="ExecuteManualBuy" disabled="@(ActivePos != null && ActivePos.Symbol.Equals(SelectedSymbol, StringComparison.OrdinalIgnoreCase))">
+                    <i class="fa-solid fa-cart-shopping"></i> Quick Buy @SelectedSymbol ($@TradeAmountUsdt.ToString("N0"))
+                </button>
+                <button class="btn-close-pos" style="flex: 1; justify-content: center;" @onclick="ExecuteManualClose" disabled="@(ActivePos == null)">
+                    <i class="fa-solid fa-hand-holding-dollar"></i> Exit Trade
+                </button>
+            </div>
+            <div class="mode-toggle">
+                <span class="toggle-label">Mode:</span>
+                <button class="btn @(Mode=="Demo" ? "btn-active" : "btn-outline")" @onclick='() => Mode="Demo"'>Demo</button>
+                <button class="btn @(Mode=="Live" ? "btn-active" : "btn-outline")" @onclick='() => Mode="Live"'>Live</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 🔥 Top 5 High Volatile & Best Performing USDT Pairs -->
+    <section class="hot-market-section">
+        <div class="hot-market-header">
+            <div class="hot-market-title-area">
+                <i class="fa-solid fa-fire-flame-curved" style="color: #f59e0b; font-size: 22px;"></i>
+                <div>
+                    <h2>Live Binance Market Opportunities (USDT Pairs)</h2>
+                    <div class="hot-market-desc">
+                        Top 5 Gainers &amp; Top 5 High Volatility swings scanned from Binance Spot (Liquidity filter: &ge; $5,000,000 USDT 24h Vol). Click <strong>"Trade with Bot"</strong> to add any coin to the bot's live auto-trade rotation.
+                    </div>
+                </div>
+            </div>
+            <div class="hot-market-actions">
+                @if (HotCoins != null)
+                {
+                    <span style="font-size: 11px; color: var(--text-muted);">
+                        <i class="fa-regular fa-clock"></i> Updated @HotCoins.UpdatedAt.ToLocalTime().ToString("HH:mm:ss")
+                    </span>
+                }
+                <button class="btn-refresh-hot" @onclick="LoadHotCoinsAsync" disabled="@IsLoadingHotCoins">
+                    <i class="fa-solid fa-arrows-rotate @(IsLoadingHotCoins ? "fa-spin" : "")"></i>
+                    @(IsLoadingHotCoins ? "Scanning Binance..." : "Refresh Scanner")
+                </button>
+            </div>
+        </div>
+
+        @if (IsLoadingHotCoins && HotCoins == null)
+        {
+            <div style="padding: 28px; text-align: center; color: var(--text-secondary);">
+                <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 24px; color: var(--accent); margin-bottom: 10px;"></i>
+                <div style="font-weight: 600;">Scanning all Binance Spot USDT pairs for top gainers &amp; high volatility...</div>
+            </div>
+        }
+        else if (HotCoins != null)
+        {
+            <div class="hot-market-grid">
+                <!-- Column 1: Top 5 Best Performing Gainers -->
+                <div class="hot-category-card">
+                    <div class="hot-cat-header-gainers">
+                        <div class="hot-cat-title text-green">
+                            <i class="fa-solid fa-rocket"></i> Top 5 Best Performing (Gainers)
+                        </div>
+                        <span class="hot-cat-subtitle">Highest 24h % Increase</span>
+                    </div>
+                    <div class="hot-coin-list">
+                        @{ int gRank = 1; }
+                        @foreach (var coin in HotCoins.TopGainers)
+                        {
+                            var rankClass = gRank == 1 ? "rank-1" : (gRank == 2 ? "rank-2" : (gRank == 3 ? "rank-3" : "rank-other"));
+                            var isAdded = AddedSymbols.Contains(coin.Symbol) || Engine.ActivePairs.Contains(coin.Symbol);
+                            <div class="hot-coin-row">
+                                <div class="hot-coin-left">
+                                    <span class="rank-badge @rankClass">#@gRank</span>
+                                    <div class="coin-info-group">
+                                        <div class="coin-symbol-row">
+                                            <span class="coin-symbol-name">@coin.Symbol</span>
+                                            <span class="coin-asset-tag">@coin.BaseAsset</span>
+                                        </div>
+                                        <div class="coin-sub-details">
+                                            <span>24h Vol: @FormatVolume(coin.QuoteVolumeUsdt)</span>
+                                            <span>H: @FormatPrice(coin.High24h) | L: @FormatPrice(coin.Low24h)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="hot-coin-mid">
+                                    <span class="hot-coin-price">@FormatPrice(coin.LastPrice)</span>
+                                    <span class="badge-change-pos">▲ +@coin.PriceChangePercent.ToString("F2")%</span>
+                                </div>
+                                <div class="hot-coin-right">
+                                    @if (isAdded)
+                                    {
+                                        <button class="btn-trade-coin btn-trade-active" disabled title="Already active in bot trading rotation">
+                                            <i class="fa-solid fa-check"></i> Added to Bot
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn-trade-coin" @onclick="() => OpenTradeSetupModal(coin)" title="Configure budget &amp; trade @coin.Symbol">
+                                            <i class="fa-solid fa-bolt"></i> Trade with Bot
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                            gRank++;
+                        }
+                    </div>
+                </div>
+
+                <!-- Column 2: Top 5 High Volatility Coins -->
+                <div class="hot-category-card">
+                    <div class="hot-cat-header-volatility">
+                        <div class="hot-cat-title" style="color: #fbbf24;">
+                            <i class="fa-solid fa-bolt-lightning"></i> Top 5 High Volatility (Swings)
+                        </div>
+                        <span class="hot-cat-subtitle">Largest 24h High/Low Spread</span>
+                    </div>
+                    <div class="hot-coin-list">
+                        @{ int vRank = 1; }
+                        @foreach (var coin in HotCoins.HighVolatility)
+                        {
+                            var rankClass = vRank == 1 ? "rank-1" : (vRank == 2 ? "rank-2" : (vRank == 3 ? "rank-3" : "rank-other"));
+                            var isAdded = AddedSymbols.Contains(coin.Symbol) || Engine.ActivePairs.Contains(coin.Symbol);
+                            <div class="hot-coin-row">
+                                <div class="hot-coin-left">
+                                    <span class="rank-badge @rankClass">#@vRank</span>
+                                    <div class="coin-info-group">
+                                        <div class="coin-symbol-row">
+                                            <span class="coin-symbol-name">@coin.Symbol</span>
+                                            <span class="coin-asset-tag">@coin.BaseAsset</span>
+                                        </div>
+                                        <div class="coin-sub-details">
+                                            <span>24h Vol: @FormatVolume(coin.QuoteVolumeUsdt)</span>
+                                            <span>H: @FormatPrice(coin.High24h) | L: @FormatPrice(coin.Low24h)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="hot-coin-mid">
+                                    <span class="hot-coin-price">@FormatPrice(coin.LastPrice)</span>
+                                    <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                                        <span class="badge-volatility">⚡ @coin.VolatilityPercent.ToString("F1")% Swing</span>
+                                        <span class="@(coin.PriceChangePercent >= 0 ? "badge-change-pos" : "badge-change-neg")">
+                                            @(coin.PriceChangePercent >= 0 ? "+" : "")@coin.PriceChangePercent.ToString("F1")%
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="hot-coin-right">
+                                    @if (isAdded)
+                                    {
+                                        <button class="btn-trade-coin btn-trade-active" disabled title="Already active in bot trading rotation">
+                                            <i class="fa-solid fa-check"></i> Added to Bot
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn-trade-coin" @onclick="() => OpenTradeSetupModal(coin)" title="Configure budget &amp; trade @coin.Symbol">
+                                            <i class="fa-solid fa-bolt"></i> Trade with Bot
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                            vRank++;
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </section>
+
+    <!-- Notifications -->
+    <div class="card notif-card">
+        <div class="card-header">
+            <i class="fa-solid fa-bell"></i> Live Activity &amp; Bot Notifications
+            <button class="btn-clear" @onclick="ClearNotifications">Clear</button>
+        </div>
+        <div class="notif-list">
+            @foreach (var notif in Notifications)
+            {
+                <div class="notif-item notif-@notif.Level.ToLower()">
+                    <span class="notif-icon">@NotifIcon(notif.Level)</span>
+                    <span class="notif-msg">@notif.Message</span>
+                    <span class="notif-time">@notif.Time.ToLocalTime().ToString("HH:mm:ss")</span>
+                </div>
+            }
+            @if (!Notifications.Any())
+            {
+                <div class="no-data">No notifications yet...</div>
+            }
+        </div>
+    </div>
+
+    <!-- Recent Trades -->
+    <div class="card trades-card">
+        <div class="card-header">
+            <i class="fa-solid fa-list"></i> Realized Trade History (Demo &amp; Live)
+        </div>
+        <table class="trades-table">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Symbol</th>
+                    <th>Side</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                    <th>Realized P&amp;L</th>
+                    <th>Reason</th>
+                    <th>Mode</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var trade in RecentTrades)
+                {
+                    <tr class="trade-row">
+                        <td>@trade.ExecutedAt.ToLocalTime().ToString("HH:mm:ss")</td>
+                        <td>@trade.Symbol</td>
+                        <td class="@(trade.Side == "BUY" ? "text-green" : "text-red")">
+                            <strong>@(trade.Side == "BUY" ? "🟢 BUY" : "🔴 SELL")</strong>
+                        </td>
+                        <td>$@trade.Price.ToString("N2")</td>
+                        <td>@trade.Quantity.ToString("F6")</td>
+                        <td>$@trade.Total.ToString("N2")</td>
+                        <td class="@(trade.PnL >= 0 ? "text-green" : "text-red")">
+                            @(trade.Side == "BUY" ? "—" : $"{(trade.PnL >= 0 ? "+" : "")}${trade.PnL:N2}")
+                        </td>
+                        <td style="color: var(--text-secondary); font-size: 11px;">@trade.Strategy</td>
+                        <td><span class="mode-badge-sm @(trade.Mode == "Demo" ? "badge-demo" : "badge-live")">@trade.Mode</span></td>
+                    </tr>
+                }
+                @if (!RecentTrades.Any())
+                {
+                    <tr><td colspan="9" class="no-data">No trades recorded yet. Once auto-trade triggers or you click "Test Demo Buy Now", completed trades will appear here.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ⚡ Interactive Trade Setup Modal Dialog -->
+    @if (ShowTradeSetupModal && ModalTargetCoin != null)
+    {
+        <div class="modal-backdrop" @onclick="CloseTradeSetupModal">
+            <div class="trade-modal-card" @onclick:stopPropagation="true">
+                <div class="trade-modal-header">
+                    <div class="modal-title-group">
+                        <h3><i class="fa-solid fa-sliders" style="color: var(--accent);"></i> Configure Trade: @ModalTargetCoin.Symbol</h3>
+                        <p>Select your desired spend amount (USDT). The bot will <strong>NOT</strong> buy immediately unless you choose Instant Buy.</p>
+                    </div>
+                    <button class="modal-close-btn" @onclick="CloseTradeSetupModal">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="trade-modal-body">
+                    <!-- Coin Preview Strip -->
+                    <div class="coin-preview-strip">
+                        <div class="coin-preview-item">
+                            <span class="coin-preview-label">Asset</span>
+                            <span class="coin-preview-val">@ModalTargetCoin.BaseAsset / USDT</span>
+                        </div>
+                        <div class="coin-preview-item">
+                            <span class="coin-preview-label">Live Price</span>
+                            <span class="coin-preview-val">@FormatPrice(ModalTargetCoin.LastPrice)</span>
+                        </div>
+                        <div class="coin-preview-item">
+                            <span class="coin-preview-label">24h Change</span>
+                            <span class="coin-preview-val @(ModalTargetCoin.PriceChangePercent >= 0 ? "change-pos" : "change-neg")">
+                                @(ModalTargetCoin.PriceChangePercent >= 0 ? "+" : "")@ModalTargetCoin.PriceChangePercent.ToString("F2")%
+                            </span>
+                        </div>
+                        <div class="coin-preview-item">
+                            <span class="coin-preview-label">Volatility</span>
+                            <span class="coin-preview-val" style="color: #fbbf24;">⚡ @ModalTargetCoin.VolatilityPercent.ToString("F1")%</span>
+                        </div>
+                    </div>
+
+                    <!-- Amount Selection -->
+                    <div class="amount-input-box-wrapper">
+                        <div class="amount-input-label">
+                            <span>How much USDT do you want to spend?</span>
+                            <span style="color: var(--text-secondary); font-weight: normal;">Virtual Bal: $@VirtualBalance.ToString("N2")</span>
+                        </div>
+                        <div class="amount-input-field-row">
+                            <span class="amount-input-prefix">$</span>
+                            <input type="number" class="amount-input-custom" min="1" max="50000" step="1"
+                                   @bind="ModalSpendAmount"
+                                   @bind:event="oninput" />
+                            <span class="amount-input-suffix">USDT</span>
+                        </div>
+                        <div class="amount-presets-row">
+                            @foreach (var preset in new decimal[] { 10m, 25m, 50m, 100m, 250m, 500m })
+                            {
+                                <button class="btn-amount-preset @(Math.Abs(ModalSpendAmount - preset) < 0.01m ? "preset-active" : "")"
+                                        @onclick="() => ModalSpendAmount = preset">
+                                    $@preset.ToString("N0")
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Projection Summary -->
+                    <div class="trade-projection-summary">
+                        <div>
+                            <strong>Estimated Position Size:</strong>
+                            <span>
+                                @(ModalTargetCoin.LastPrice > 0 ? (ModalSpendAmount / ModalTargetCoin.LastPrice).ToString("F6").TrimEnd('0').TrimEnd('.') : "0") @ModalTargetCoin.BaseAsset
+                            </span>
+                        </div>
+                        <div>
+                            <strong>Take Profit Target (+@TakeProfitPercent.ToString("F1")%):</strong>
+                            <span style="color: #4ade80;">+$@(ModalSpendAmount * ((decimal)TakeProfitPercent / 100m)).ToString("N2") USDT</span>
+                        </div>
+                        <div>
+                            <strong>Stop Loss Limit (-@StopLossPercent.ToString("F1")%):</strong>
+                            <span style="color: #f87171;">-$@(ModalSpendAmount * ((decimal)StopLossPercent / 100m)).ToString("N2") USDT</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trade-modal-footer">
+                    <button class="btn-modal-cancel" @onclick="CloseTradeSetupModal">
+                        Cancel
+                    </button>
+                    <button class="btn-modal-autotrade" @onclick="ConfirmStartAutoTrade" title="Add to active bot rotation without placing an immediate buy">
+                        <i class="fa-solid fa-robot"></i> Start Auto-Trading this Coin
+                    </button>
+                    <button class="btn-modal-instantbuy" @onclick="ConfirmInstantBuy" title="Execute a demo buy right now with $@ModalSpendAmount.ToString("N0")">
+                        <i class="fa-solid fa-cart-shopping"></i> Execute Instant Buy Now ($@ModalSpendAmount.ToString("N0"))
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
+
+@code {
+    private HubConnection? _hubConnection;
+
+    // State
+    private bool IsConnected => _hubConnection?.State == HubConnectionState.Connected;
+    private bool BotPaused { get; set; } = false;
+    private bool CircuitBreakerTripped { get; set; } = false;
+    private string Mode { get; set; } = "Demo";
+
+    // Trade Amount & Setup Modal State
+    private decimal TradeAmountUsdt { get; set; } = 10m;
+    private string CustomAmountInput { get; set; } = "";
+    private bool ShowTradeSetupModal { get; set; } = false;
+    private MarketCoinStats? ModalTargetCoin { get; set; }
+    private decimal ModalSpendAmount { get; set; } = 10m;
+
+    // Auto-Trade State
+    private bool AutoTradeEnabled { get; set; } = true;
+    private double MinConfidence { get; set; } = 70.0;
+    private string Timeframe { get; set; } = "5m";
+    private double TakeProfitPercent { get; set; } = 4.0;
+    private double StopLossPercent { get; set; } = 2.0;
+    private string StatusMessage { get; set; } = "Scanning market...";
+
+    // Active Selected Coin & Price Cache
+    private string SelectedSymbol { get; set; } = "BTCUSDT";
+    private Dictionary<string, (decimal Price, decimal Change24h)> _symbolPrices = new(StringComparer.OrdinalIgnoreCase);
+
+    // Price for SelectedSymbol
+    private decimal CurrentPrice { get; set; } = 0;
+    private decimal Change24h { get; set; } = 0;
+
+    // Portfolio
+    private decimal VirtualBalance { get; set; } = 10000;
+    private decimal DailyPnL { get; set; } = 0;
+
+    // Active Open Trade
+    private ActivePosition? ActivePos { get; set; }
+
+    // Prediction
+    private PredictionResult? CurrentPrediction { get; set; }
+
+    // Notifications (max 30)
+    private List<(string Level, string Message, DateTime Time)> Notifications { get; set; } = [];
+
+    // Trades
+    private List<Trade> RecentTrades { get; set; } = [];
+
+    // Top Market Coins (Gainers & High Volatility)
+    private MarketHotCoins? HotCoins { get; set; }
+    private bool IsLoadingHotCoins { get; set; } = true;
+    private HashSet<string> AddedSymbols { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    private List<string> ActiveTradingPairs
+    {
+        get
+        {
+            var list = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "BTCUSDT" };
+            foreach (var p in Engine.ActivePairs) list.Add(p);
+            foreach (var s in AddedSymbols) list.Add(s);
+            if (!string.IsNullOrEmpty(SelectedSymbol)) list.Add(SelectedSymbol);
+            return list.ToList();
+        }
+    }
+
+    private bool HasOpenPosition(string symbol) => DemoTrader.GetActivePosition(symbol) != null;
+
+    private string DirectionIcon => CurrentPrediction?.Direction switch
+    {
+        "UP" => "fa-arrow-trend-up",
+        "DOWN" => "fa-arrow-trend-down",
+        _ => "fa-minus"
+    };
+
+    private string RiskIcon => CurrentPrediction?.RiskLevel switch
+    {
+        "LOW" => "fa-circle-check",
+        "MEDIUM" => "fa-triangle-exclamation",
+        _ => "fa-circle-xmark"
+    };
+
+    private string NotifIcon(string level) => level switch
+    {
+        "CRITICAL" => "🚨",
+        "ERROR" => "❌",
+        "WARN" => "⚠️",
+        _ => "ℹ️"
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Initial state from engine
+        AutoTradeEnabled = Engine.AutoTradeEnabled;
+        MinConfidence = Engine.MinConfidenceThreshold;
+        Timeframe = Engine.Timeframe;
+        TakeProfitPercent = Engine.TakeProfitPercent;
+        StopLossPercent = Engine.StopLossPercent;
+        TradeAmountUsdt = Engine.TradeAmountUsdt > 0 ? Engine.TradeAmountUsdt : 10m;
+        StatusMessage = Engine.GetEngineStatus().StatusMessage;
+
+        // Fetch top gainers and high volatility coins from Binance
+        _ = LoadHotCoinsAsync();
+
+        // Load initial trades from DB
+        RecentTrades = await Db.Trades
+            .OrderByDescending(t => t.ExecutedAt)
+            .Take(25)
+            .ToListAsync();
+
+        // Load active position for currently selected symbol
+        ActivePos = DemoTrader.GetActivePosition(SelectedSymbol);
+
+        // Load latest prediction for currently selected symbol
+        var latest = await Db.Predictions
+            .Where(p => p.Symbol == SelectedSymbol)
+            .OrderByDescending(p => p.CreatedAt)
+            .FirstOrDefaultAsync();
+
+        if (latest != null)
+        {
+            CurrentPrediction = new PredictionResult
+            {
+                Symbol = latest.Symbol,
+                Direction = latest.Direction,
+                Confidence = latest.Confidence,
+                RiskLevel = latest.RiskLevel,
+                AtrValue = latest.Atr,
+                RsiValue = latest.Rsi,
+                Reasoning = $"RSI={latest.Rsi:F1} | ATR={latest.Atr:F0}",
+                GeneratedAt = latest.CreatedAt
+            };
+        }
+
+        // Connect SignalR
+        _hubConnection = new HubConnectionBuilder()
+            .WithUrl(Nav.ToAbsoluteUri("/tradinghub"))
+            .WithAutomaticReconnect()
+            .Build();
+
+        _hubConnection.On<PriceUpdate>("PriceUpdate", async update =>
+        {
+            // Cache price for each coin in rotation
+            _symbolPrices[update.Symbol] = (update.Price, update.Change24h);
+
+            // ONLY update main price and chart if the update belongs to the active selected coin
+            if (update.Symbol.Equals(SelectedSymbol, StringComparison.OrdinalIgnoreCase))
+            {
+                CurrentPrice = update.Price;
+                Change24h = update.Change24h;
+
+                // Update chart live candlestick
+                await JS.InvokeVoidAsync("TradingChart.updatePrice", update.Price, update.UpdatedAt);
+            }
+
+            // Update floating PnL if holding active position in this symbol
+            if (ActivePos != null && ActivePos.Symbol.Equals(update.Symbol, StringComparison.OrdinalIgnoreCase))
+            {
+                ActivePos.CurrentPrice = update.Price;
+                ActivePos.UnrealizedPnL = (update.Price - ActivePos.EntryPrice) * ActivePos.Quantity;
+                ActivePos.UnrealizedPnLPercent = ActivePos.EntryPrice > 0
+                    ? ((update.Price - ActivePos.EntryPrice) / ActivePos.EntryPrice) * 100m
+                    : 0;
+            }
+
+            await InvokeAsync(StateHasChanged);
+        });
+
+        _hubConnection.On<EngineStatus>("EngineStatusUpdate", async status =>
+        {
+            AutoTradeEnabled = status.AutoTradeEnabled;
+            BotPaused = status.IsPaused;
+            MinConfidence = status.MinConfidenceThreshold;
+            if (!string.IsNullOrEmpty(status.Timeframe)) Timeframe = status.Timeframe;
+            if (status.TakeProfitPercent > 0) TakeProfitPercent = status.TakeProfitPercent;
+            if (status.StopLossPercent > 0) StopLossPercent = status.StopLossPercent;
+            if (status.TradeAmountUsdt > 0) TradeAmountUsdt = status.TradeAmountUsdt;
+            StatusMessage = status.StatusMessage;
+            await InvokeAsync(StateHasChanged);
+        });
+
+        _hubConnection.On<ActivePosition?>("PositionUpdate", async pos =>
+        {
+            if (pos == null)
+            {
+                if (ActivePos?.Symbol.Equals(SelectedSymbol, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    ActivePos = null;
+                    await JS.InvokeVoidAsync("TradingChart.clearPriceLines");
+                }
+            }
+            else
+            {
+                if (pos.Symbol.Equals(SelectedSymbol, StringComparison.OrdinalIgnoreCase))
+                {
+                    ActivePos = pos;
+                    await JS.InvokeVoidAsync("TradingChart.setPriceLines", pos.EntryPrice, pos.TakeProfitPrice, pos.StopLossPrice);
+                }
+            }
+            await InvokeAsync(StateHasChanged);
+        });
+
+        _hubConnection.On<Trade>("TradeUpdate", async trade =>
+        {
+            RecentTrades.Insert(0, trade);
+            if (RecentTrades.Count > 30) RecentTrades.RemoveAt(30);
+
+            // Add visual marker to chart only if it matches current symbol
+            if (trade.Symbol.Equals(SelectedSymbol, StringComparison.OrdinalIgnoreCase))
+            {
+                await JS.InvokeVoidAsync("TradingChart.addMarker", trade.Side, trade.Price, trade.PnL, trade.ExecutedAt);
+            }
+            await InvokeAsync(StateHasChanged);
+        });
+
+        _hubConnection.On<PredictionResult>("PredictionUpdate", async pred =>
+        {
+            if (pred.Symbol.Equals(SelectedSymbol, StringComparison.OrdinalIgnoreCase))
+            {
+                CurrentPrediction = pred;
+                await InvokeAsync(StateHasChanged);
+            }
+        });
+
+        _hubConnection.On<PortfolioSnapshot>("PortfolioUpdate", async snap =>
+        {
+            VirtualBalance = snap.VirtualBalance;
+            DailyPnL = snap.DailyPnL;
+            CircuitBreakerTripped = snap.CircuitBreakerTripped;
+            await InvokeAsync(StateHasChanged);
+        });
+
+        _hubConnection.On<object>("Notification", async obj =>
+        {
+            if (obj is System.Text.Json.JsonElement elem)
+            {
+                var level = elem.GetProperty("level").GetString() ?? "INFO";
+                var msg = elem.GetProperty("message").GetString() ?? "";
+                AddNotification(level.ToUpper(), msg);
+            }
+            await InvokeAsync(StateHasChanged);
+        });
+
+        await _hubConnection.StartAsync();
+        AddNotification("INFO", "Trading Dashboard connected to live engine.");
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                // Initialize Lightweight Chart
+                await JS.InvokeVoidAsync("TradingChart.init", "tradingview-chart");
+
+                // Fetch historical candles for currently selected symbol and timeframe
+                var candles = await Binance.GetKlinesAsync(SelectedSymbol, Timeframe, 80);
+                if (candles != null && candles.Count > 0)
+                {
+                    if (CurrentPrice <= 0)
+                    {
+                        CurrentPrice = candles.Last().Close;
+                    }
+                    await JS.InvokeVoidAsync("TradingChart.setCandles", candles);
+                }
+
+                // Plot recent trade markers
+                foreach (var trade in RecentTrades.Where(t => t.Symbol.Equals(SelectedSymbol, StringComparison.OrdinalIgnoreCase)).Take(15).Reverse())
+                {
+                    await JS.InvokeVoidAsync("TradingChart.addMarker", trade.Side, trade.Price, trade.PnL, trade.ExecutedAt);
+                }
+
+                // If active position exists, set lines
+                if (ActivePos != null && ActivePos.Symbol.Equals(SelectedSymbol, StringComparison.OrdinalIgnoreCase))
+                {
+                    await JS.InvokeVoidAsync("TradingChart.setPriceLines", ActivePos.EntryPrice, ActivePos.TakeProfitPrice, ActivePos.StopLossPrice);
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogWarning("Chart initialization warning: {Msg}", ex.Message);
+            }
+        }
+    }
+
+    private async Task ToggleAutoTrade()
+    {
+        AutoTradeEnabled = !AutoTradeEnabled;
+        if (_hubConnection != null)
+            await _hubConnection.SendAsync("SetAutoTrade", AutoTradeEnabled);
+        else
+            Engine.AutoTradeEnabled = AutoTradeEnabled;
+    }
+
+    private async Task SetConfidence(double val)
+    {
+        MinConfidence = val;
+        if (_hubConnection != null)
+            await _hubConnection.SendAsync("SetMinConfidence", val);
+        else
+            Engine.MinConfidenceThreshold = val;
+    }
+
+    private async Task ExecuteManualBuy()
+    {
+        var price = CurrentPrice > 0 ? CurrentPrice : await Binance.GetCurrentPriceAsync(SelectedSymbol);
+        if (price <= 0)
+        {
+            AddNotification("WARN", $"Unable to get current price for {SelectedSymbol} to place trade.");
+            return;
+        }
+
+        var success = await DemoTrader.BuyAsync(SelectedSymbol, price, $"Manual Test ({SelectedSymbol})", TradeAmountUsdt);
+        if (success)
+        {
+            ActivePos = DemoTrader.GetActivePosition(SelectedSymbol);
+            AddNotification("INFO", $"Demo trade opened on {SelectedSymbol} with ${TradeAmountUsdt:N0} at {FormatPrice(price)}. Watching Take Profit (+{TakeProfitPercent:F1}%) and Stop Loss (-{StopLossPercent:F1}%).");
+            if (ActivePos != null)
+            {
+                await JS.InvokeVoidAsync("TradingChart.setPriceLines", ActivePos.EntryPrice, ActivePos.TakeProfitPrice, ActivePos.StopLossPrice);
+            }
+        }
+        else
+        {
+            AddNotification("WARN", $"Could not open demo trade on {SelectedSymbol}. Check virtual balance or risk limits.");
+        }
+    }
+
+    private void OpenTradeSetupModal(MarketCoinStats coin)
+    {
+        ModalTargetCoin = coin;
+        ModalSpendAmount = TradeAmountUsdt > 0 ? TradeAmountUsdt : 10m;
+        ShowTradeSetupModal = true;
+    }
+
+    private void CloseTradeSetupModal()
+    {
+        ShowTradeSetupModal = false;
+        ModalTargetCoin = null;
+    }
+
+    private async Task ConfirmStartAutoTrade()
+    {
+        if (ModalTargetCoin == null) return;
+        var coin = ModalTargetCoin;
+        var spend = ModalSpendAmount > 0 ? ModalSpendAmount : 10m;
+        CloseTradeSetupModal();
+
+        // Update trade amount budget
+        await SetTradeAmountAsync(spend);
+
+        // Add coin to active trading pairs without forcing immediate trade
+        await TradeCoin(coin.Symbol);
+
+        AddNotification("INFO", $"🤖 {coin.Symbol} added to bot rotation with ${spend:N0} order budget. Bot will monitor {Timeframe} candles and buy on signal.");
+    }
+
+    private async Task ConfirmInstantBuy()
+    {
+        if (ModalTargetCoin == null) return;
+        var coin = ModalTargetCoin;
+        var spend = ModalSpendAmount > 0 ? ModalSpendAmount : 10m;
+        CloseTradeSetupModal();
+
+        // Update trade amount budget
+        await SetTradeAmountAsync(spend);
+
+        // Add to active rotation and switch chart
+        await TradeCoin(coin.Symbol);
+
+        // Execute instant demo buy
+        var price = coin.LastPrice > 0 ? coin.LastPrice : await Binance.GetCurrentPriceAsync(coin.Symbol);
+        if (price <= 0)
+        {
+            AddNotification("WARN", $"Unable to get current price for {coin.Symbol} to execute order.");
+            return;
+        }
+
+        var success = await DemoTrader.BuyAsync(coin.Symbol, price, $"Setup Modal Instant Buy ({coin.Symbol})", spend);
+        if (success)
+        {
+            ActivePos = DemoTrader.GetActivePosition(coin.Symbol);
+            AddNotification("INFO", $"🛒 Executed instant buy on {coin.Symbol} with ${spend:N0} USDT at {FormatPrice(price)}!");
+            if (ActivePos != null && ActivePos.Symbol.Equals(SelectedSymbol, StringComparison.OrdinalIgnoreCase))
+            {
+                await JS.InvokeVoidAsync("TradingChart.setPriceLines", ActivePos.EntryPrice, ActivePos.TakeProfitPrice, ActivePos.StopLossPrice);
+            }
+        }
+        else
+        {
+            AddNotification("WARN", $"Could not execute buy on {coin.Symbol}. Check virtual balance or risk limits.");
+        }
+    }
+
+    private async Task SetTradeAmountAsync(decimal amount)
+    {
+        if (amount <= 0) return;
+        TradeAmountUsdt = amount;
+        if (_hubConnection != null && _hubConnection.State == HubConnectionState.Connected)
+        {
+            await _hubConnection.SendAsync("SetTradeAmount", amount);
+        }
+        else
+        {
+            Engine.TradeAmountUsdt = amount;
+        }
+    }
+
+    private async Task ApplyCustomAmount()
+    {
+        if (decimal.TryParse(CustomAmountInput, out var val) && val > 0)
+        {
+            await SetTradeAmountAsync(val);
+            CustomAmountInput = "";
+        }
+    }
+
+    private async Task HandleCustomAmountKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await ApplyCustomAmount();
+        }
+    }
+
+    private async Task ExecuteManualClose()
+    {
+        if (ActivePos == null) return;
+        var price = CurrentPrice > 0 ? CurrentPrice : await Binance.GetCurrentPriceAsync(ActivePos.Symbol);
+        if (price <= 0) return;
+
+        var symbol = ActivePos.Symbol;
+        await DemoTrader.ClosePositionAsync(symbol, price, $"Manual Exit ({symbol})");
+        ActivePos = null;
+        await JS.InvokeVoidAsync("TradingChart.clearPriceLines");
+        AddNotification("INFO", $"Closed position on {symbol} at {FormatPrice(price)}.");
+    }
+
+    private void AddNotification(string level, string message)
+    {
+        Notifications.Insert(0, (level, message, DateTime.UtcNow));
+        if (Notifications.Count > 30) Notifications.RemoveAt(30);
+    }
+
+    private void ClearNotifications() => Notifications.Clear();
+
+    private async Task PauseBot()
+    {
+        BotPaused = true;
+        if (_hubConnection != null)
+            await _hubConnection.SendAsync("PauseBot");
+        else
+            Engine.Pause();
+    }
+
+    private async Task ResumeBot()
+    {
+        BotPaused = false;
+        if (_hubConnection != null)
+            await _hubConnection.SendAsync("ResumeBot");
+        else
+            Engine.Resume();
+    }
+
+    private async Task EmergencyStop()
+    {
+        if (_hubConnection != null)
+            await _hubConnection.SendAsync("TriggerEmergencyStop");
+        BotPaused = true;
+        AddNotification("CRITICAL", "🚨 Emergency Stop activated!");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_hubConnection != null)
+            await _hubConnection.DisposeAsync();
+    }
+
+    private async Task LoadHotCoinsAsync()
+    {
+        IsLoadingHotCoins = true;
+        await InvokeAsync(StateHasChanged);
+        try
+        {
+            HotCoins = await Binance.GetTopMarketCoinsAsync(5);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning("Error fetching top market coins: {Msg}", ex.Message);
+        }
+        finally
+        {
+            IsLoadingHotCoins = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task TradeCoin(string symbol)
+    {
+        if (string.IsNullOrWhiteSpace(symbol)) return;
+        symbol = symbol.Trim().ToUpperInvariant();
+        AddedSymbols.Add(symbol);
+
+        if (_hubConnection != null && _hubConnection.State == HubConnectionState.Connected)
+        {
+            await _hubConnection.SendAsync("AddTradingPair", symbol);
+        }
+        else
+        {
+            await Engine.AddTradingPairAsync(symbol);
+        }
+
+        AddNotification("INFO", $"🚀 {symbol} added to bot's active trading rotation! Switched chart & view to {symbol}.");
+        await SwitchTradingPairAsync(symbol);
+    }
+
+    private async Task SwitchTradingPairAsync(string symbol)
+    {
+        if (string.IsNullOrWhiteSpace(symbol)) return;
+        SelectedSymbol = symbol.Trim().ToUpperInvariant();
+
+        // 1. Update CurrentPrice and Change24h from cache or fresh quote
+        if (_symbolPrices.TryGetValue(SelectedSymbol, out var cached))
+        {
+            CurrentPrice = cached.Price;
+            Change24h = cached.Change24h;
+        }
+        else
+        {
+            var p = await Binance.GetCurrentPriceAsync(SelectedSymbol);
+            if (p > 0) CurrentPrice = p;
+        }
+
+        // 2. Load active position for this symbol
+        ActivePos = DemoTrader.GetActivePosition(SelectedSymbol);
+
+        // 3. Load latest prediction for this symbol
+        var latestPred = await Db.Predictions
+            .Where(p => p.Symbol == SelectedSymbol)
+            .OrderByDescending(p => p.CreatedAt)
+            .FirstOrDefaultAsync();
+
+        if (latestPred != null)
+        {
+            CurrentPrediction = new PredictionResult
+            {
+                Symbol = latestPred.Symbol,
+                Direction = latestPred.Direction,
+                Confidence = latestPred.Confidence,
+                RiskLevel = latestPred.RiskLevel,
+                AtrValue = latestPred.Atr,
+                RsiValue = latestPred.Rsi,
+                Reasoning = $"RSI={latestPred.Rsi:F1} | ATR={latestPred.Atr:F0}",
+                GeneratedAt = latestPred.CreatedAt
+            };
+        }
+        else
+        {
+            CurrentPrediction = null;
+        }
+
+        await InvokeAsync(StateHasChanged);
+
+        // 4. Reload chart candles for this symbol
+        try
+        {
+            var candles = await Binance.GetKlinesAsync(SelectedSymbol, Timeframe, 80);
+            if (candles != null && candles.Count > 0)
+            {
+                if (CurrentPrice <= 0) CurrentPrice = candles.Last().Close;
+                await JS.InvokeVoidAsync("TradingChart.setCandles", candles);
+            }
+
+            // 5. Update TP/SL lines on chart
+            if (ActivePos != null && ActivePos.Symbol.Equals(SelectedSymbol, StringComparison.OrdinalIgnoreCase))
+            {
+                await JS.InvokeVoidAsync("TradingChart.setPriceLines", ActivePos.EntryPrice, ActivePos.TakeProfitPrice, ActivePos.StopLossPrice);
+            }
+            else
+            {
+                await JS.InvokeVoidAsync("TradingChart.clearPriceLines");
+            }
+
+            // 6. Plot recent trade markers for this symbol
+            var symbolTrades = RecentTrades.Where(t => t.Symbol.Equals(SelectedSymbol, StringComparison.OrdinalIgnoreCase)).Take(15).Reverse();
+            foreach (var trade in symbolTrades)
+            {
+                await JS.InvokeVoidAsync("TradingChart.addMarker", trade.Side, trade.Price, trade.PnL, trade.ExecutedAt);
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning("Error switching chart to {Symbol}: {Msg}", SelectedSymbol, ex.Message);
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ChangeTimeframeAsync(string tf)
+    {
+        if (string.IsNullOrWhiteSpace(tf)) return;
+        Timeframe = tf.Trim().ToLowerInvariant();
+
+        if (_hubConnection != null && _hubConnection.State == HubConnectionState.Connected)
+        {
+            await _hubConnection.SendAsync("SetTimeframe", Timeframe);
+        }
+        else
+        {
+            Engine.Timeframe = Timeframe;
+        }
+
+        try
+        {
+            var candles = await Binance.GetKlinesAsync(SelectedSymbol, Timeframe, 80);
+            if (candles != null && candles.Count > 0)
+            {
+                await JS.InvokeVoidAsync("TradingChart.setCandles", candles);
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning("Error updating chart timeframe to {Tf}: {Msg}", tf, ex.Message);
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ChangeTakeProfitAsync(double tp)
+    {
+        TakeProfitPercent = tp;
+        if (_hubConnection != null && _hubConnection.State == HubConnectionState.Connected)
+        {
+            await _hubConnection.SendAsync("SetTakeProfitPercent", tp);
+        }
+        else
+        {
+            Engine.TakeProfitPercent = tp;
+        }
+
+        // If in position, update take profit line on chart
+        if (ActivePos != null && ActivePos.Symbol.Equals(SelectedSymbol, StringComparison.OrdinalIgnoreCase))
+        {
+            var precision = ActivePos.EntryPrice >= 100m ? 2 : (ActivePos.EntryPrice >= 1m ? 4 : (ActivePos.EntryPrice >= 0.001m ? 6 : 8));
+            ActivePos.TakeProfitPrice = Math.Round(ActivePos.EntryPrice * (1 + (decimal)tp / 100m), precision);
+            await JS.InvokeVoidAsync("TradingChart.setPriceLines", ActivePos.EntryPrice, ActivePos.TakeProfitPrice, ActivePos.StopLossPrice);
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private string FormatPrice(decimal price)
+    {
+        if (price >= 1000) return $"${price:N2}";
+        if (price >= 1) return $"${price:N4}";
+        if (price >= 0.0001m) return $"${price:N6}";
+        return $"${price:N8}";
+    }
+
+    private string FormatVolume(decimal vol)
+    {
+        if (vol >= 1_000_000_000) return $"${vol / 1_000_000_000m:F2}B";
+        if (vol >= 1_000_000) return $"${vol / 1_000_000m:F2}M";
+        if (vol >= 1_000) return $"${vol / 1_000m:F1}K";
+        return $"${vol:N0}";
+    }
+}

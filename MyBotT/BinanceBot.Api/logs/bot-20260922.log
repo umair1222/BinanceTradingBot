@@ -1,0 +1,290 @@
+2026-09-22 15:41:21.736 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-22 15:41:21.852 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-22 15:41:21.855 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-22 15:41:24.539 +05:00 [INF] Fetching historical data for initial ML training...
+2026-09-22 15:41:27.167 +05:00 [INF] Training ML model with 1000 candles...
+2026-09-22 15:41:28.774 +05:00 [INF] CV Accuracy: 52.30 %
+2026-09-22 15:41:29.156 +05:00 [ERR] ML training failed
+System.InvalidOperationException: Can't bind the IDataView column 'Score' of type 'Single' to field or property 'Score' of type 'System.Single[]'.
+   at Microsoft.ML.Data.TypedCursorable`1..ctor(IHostEnvironment env, IDataView data, Boolean ignoreMissingColumns, InternalSchemaDefinition schemaDefn)
+   at Microsoft.ML.Data.TypedCursorable`1.Create(IHostEnvironment env, IDataView data, Boolean ignoreMissingColumns, SchemaDefinition schemaDefinition)
+   at Microsoft.ML.PredictionEngineBase`2.PredictionEngineCore(IHostEnvironment env, InputRow`1 inputRow, IRowToRowMapper mapper, Boolean ignoreMissingColumns, SchemaDefinition outputSchemaDefinition, Action& disposer, IRowReadableAs`1& outputRow)
+   at Microsoft.ML.PredictionEngineBase`2..ctor(IHostEnvironment env, ITransformer transformer, Boolean ignoreMissingColumns, SchemaDefinition inputSchemaDefinition, SchemaDefinition outputSchemaDefinition, Boolean ownsTransformer)
+   at Microsoft.ML.PredictionEngine`2..ctor(IHostEnvironment env, ITransformer transformer, Boolean ignoreMissingColumns, SchemaDefinition inputSchemaDefinition, SchemaDefinition outputSchemaDefinition, Boolean ownsTransformer)
+   at Microsoft.ML.PredictionEngineExtensions.CreatePredictionEngine[TSrc,TDst](ITransformer transformer, IHostEnvironment env, Boolean ignoreMissingColumns, SchemaDefinition inputSchemaDefinition, SchemaDefinition outputSchemaDefinition, Boolean ownsTransformer)
+   at Microsoft.ML.ModelOperationsCatalog.CreatePredictionEngine[TSrc,TDst](ITransformer transformer, Boolean ignoreMissingColumns, SchemaDefinition inputSchemaDefinition, SchemaDefinition outputSchemaDefinition)
+   at BinanceBot.ML.Services.PredictionService.<>c__DisplayClass8_0.<TrainModelAsync>b__0() in D:\My Project\MyBotT\MyBotT\BinanceBot.ML\Services\PredictionService.cs:line 88
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at BinanceBot.ML.Services.PredictionService.TrainModelAsync(List`1 candles) in D:\My Project\MyBotT\MyBotT\BinanceBot.ML\Services\PredictionService.cs:line 53
+   at BinanceBot.Core.Services.TradingEngine.TrainModelAsync() in D:\My Project\MyBotT\MyBotT\BinanceBot.Core\Services\TradingEngine.cs:line 155
+2026-09-22 15:42:29.998 +05:00 [INF] [BTCUSDT] NEUTRAL 40% | Risk=MEDIUM
+2026-09-22 15:42:30.498 +05:00 [INF] [BTCUSDT] NEUTRAL 40% | Risk=MEDIUM
+2026-09-22 15:43:29.589 +05:00 [INF] [BTCUSDT] NEUTRAL 40% | Risk=MEDIUM
+2026-09-22 15:43:30.114 +05:00 [INF] [BTCUSDT] NEUTRAL 40% | Risk=MEDIUM
+2026-09-22 15:44:29.593 +05:00 [INF] [BTCUSDT] NEUTRAL 40% | Risk=MEDIUM
+2026-09-22 15:44:29.981 +05:00 [INF] [BTCUSDT] NEUTRAL 40% | Risk=MEDIUM
+2026-09-22 15:45:29.564 +05:00 [INF] [BTCUSDT] NEUTRAL 40% | Risk=MEDIUM
+2026-09-22 15:45:29.954 +05:00 [INF] [BTCUSDT] NEUTRAL 40% | Risk=MEDIUM
+2026-09-22 15:46:29.543 +05:00 [INF] [BTCUSDT] NEUTRAL 40% | Risk=MEDIUM
+2026-09-22 15:46:29.930 +05:00 [INF] [BTCUSDT] NEUTRAL 40% | Risk=MEDIUM
+2026-09-22 16:05:58.164 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-22 16:05:58.277 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-22 16:05:58.282 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-22 16:06:00.044 +05:00 [INF] Fetching historical data for initial ML training...
+2026-09-22 16:06:01.213 +05:00 [INF] Training ML model with 1000 candles...
+2026-09-22 16:06:04.308 +05:00 [INF] CV Accuracy: 48.21 %
+2026-09-22 16:06:04.926 +05:00 [INF] ML model trained and saved. Accuracy: 48.21 %
+2026-09-22 16:06:12.010 +05:00 [ERR] An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: Cannot find the fallback endpoint specified by route values: { page: /_Host, area:  }.
+   at Microsoft.AspNetCore.Mvc.RazorPages.Infrastructure.DynamicPageEndpointMatcherPolicy.ApplyAsync(HttpContext httpContext, CandidateSet candidates)
+   at Microsoft.AspNetCore.Routing.Matching.DfaMatcher.SelectEndpointWithPoliciesAsync(HttpContext httpContext, IEndpointSelectorPolicy[] policies, CandidateSet candidateSet)
+   at Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware.<Invoke>g__AwaitMatch|10_1(EndpointRoutingMiddleware middleware, HttpContext httpContext, Task matchTask)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+2026-09-22 16:06:12.053 +05:00 [ERR] An exception was thrown attempting to execute the error handler.
+System.InvalidOperationException: Cannot find the fallback endpoint specified by route values: { page: /_Host, area:  }.
+   at Microsoft.AspNetCore.Mvc.RazorPages.Infrastructure.DynamicPageEndpointMatcherPolicy.ApplyAsync(HttpContext httpContext, CandidateSet candidates)
+   at Microsoft.AspNetCore.Routing.Matching.DfaMatcher.SelectEndpointWithPoliciesAsync(HttpContext httpContext, IEndpointSelectorPolicy[] policies, CandidateSet candidateSet)
+   at Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware.<Invoke>g__AwaitMatch|10_1(EndpointRoutingMiddleware middleware, HttpContext httpContext, Task matchTask)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.HandleException(HttpContext context, ExceptionDispatchInfo edi)
+2026-09-22 16:06:12.070 +05:00 [ERR] Connection id "0HNOOJ61I3KR2", Request id "0HNOOJ61I3KR2:00000001": An unhandled exception was thrown by the application.
+System.InvalidOperationException: Cannot find the fallback endpoint specified by route values: { page: /_Host, area:  }.
+   at Microsoft.AspNetCore.Mvc.RazorPages.Infrastructure.DynamicPageEndpointMatcherPolicy.ApplyAsync(HttpContext httpContext, CandidateSet candidates)
+   at Microsoft.AspNetCore.Routing.Matching.DfaMatcher.SelectEndpointWithPoliciesAsync(HttpContext httpContext, IEndpointSelectorPolicy[] policies, CandidateSet candidateSet)
+   at Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware.<Invoke>g__AwaitMatch|10_1(EndpointRoutingMiddleware middleware, HttpContext httpContext, Task matchTask)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.HandleException(HttpContext context, ExceptionDispatchInfo edi)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Http.HttpProtocol.ProcessRequests[TContext](IHttpApplication`1 application)
+2026-09-22 16:06:14.111 +05:00 [ERR] An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: Cannot find the fallback endpoint specified by route values: { page: /_Host, area:  }.
+   at Microsoft.AspNetCore.Mvc.RazorPages.Infrastructure.DynamicPageEndpointMatcherPolicy.ApplyAsync(HttpContext httpContext, CandidateSet candidates)
+   at Microsoft.AspNetCore.Routing.Matching.DfaMatcher.SelectEndpointWithPoliciesAsync(HttpContext httpContext, IEndpointSelectorPolicy[] policies, CandidateSet candidateSet)
+   at Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware.<Invoke>g__AwaitMatch|10_1(EndpointRoutingMiddleware middleware, HttpContext httpContext, Task matchTask)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+2026-09-22 16:06:14.119 +05:00 [ERR] An exception was thrown attempting to execute the error handler.
+System.InvalidOperationException: Cannot find the fallback endpoint specified by route values: { page: /_Host, area:  }.
+   at Microsoft.AspNetCore.Mvc.RazorPages.Infrastructure.DynamicPageEndpointMatcherPolicy.ApplyAsync(HttpContext httpContext, CandidateSet candidates)
+   at Microsoft.AspNetCore.Routing.Matching.DfaMatcher.SelectEndpointWithPoliciesAsync(HttpContext httpContext, IEndpointSelectorPolicy[] policies, CandidateSet candidateSet)
+   at Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware.<Invoke>g__AwaitMatch|10_1(EndpointRoutingMiddleware middleware, HttpContext httpContext, Task matchTask)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.HandleException(HttpContext context, ExceptionDispatchInfo edi)
+2026-09-22 16:06:14.125 +05:00 [ERR] Connection id "0HNOOJ61I3KR2", Request id "0HNOOJ61I3KR2:00000002": An unhandled exception was thrown by the application.
+System.InvalidOperationException: Cannot find the fallback endpoint specified by route values: { page: /_Host, area:  }.
+   at Microsoft.AspNetCore.Mvc.RazorPages.Infrastructure.DynamicPageEndpointMatcherPolicy.ApplyAsync(HttpContext httpContext, CandidateSet candidates)
+   at Microsoft.AspNetCore.Routing.Matching.DfaMatcher.SelectEndpointWithPoliciesAsync(HttpContext httpContext, IEndpointSelectorPolicy[] policies, CandidateSet candidateSet)
+   at Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware.<Invoke>g__AwaitMatch|10_1(EndpointRoutingMiddleware middleware, HttpContext httpContext, Task matchTask)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.HandleException(HttpContext context, ExceptionDispatchInfo edi)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Http.HttpProtocol.ProcessRequests[TContext](IHttpApplication`1 application)
+2026-09-22 16:07:05.357 +05:00 [INF] [BTCUSDT] UP 95% | Risk=MEDIUM
+2026-09-22 16:07:05.605 +05:00 [INF] [BTCUSDT] UP 95% | Risk=MEDIUM
+2026-09-22 16:10:48.444 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-22 16:10:48.909 +05:00 [INF] ✅ Loaded saved ML model from D:\My Project\MyBotT\MyBotT\BinanceBot.Api\bin\Debug\net8.0\mlnet_model.zip
+2026-09-22 16:10:48.915 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-22 16:10:48.916 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-22 16:10:49.848 +05:00 [ERR] An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: Cannot find the fallback endpoint specified by route values: { page: /_Host, area:  }.
+   at Microsoft.AspNetCore.Mvc.RazorPages.Infrastructure.DynamicPageEndpointMatcherPolicy.ApplyAsync(HttpContext httpContext, CandidateSet candidates)
+   at Microsoft.AspNetCore.Routing.Matching.DfaMatcher.SelectEndpointWithPoliciesAsync(HttpContext httpContext, IEndpointSelectorPolicy[] policies, CandidateSet candidateSet)
+   at Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware.<Invoke>g__AwaitMatch|10_1(EndpointRoutingMiddleware middleware, HttpContext httpContext, Task matchTask)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddlewareImpl.Invoke(HttpContext context)
+2026-09-22 16:10:52.187 +05:00 [INF] Fetching historical data for initial ML training...
+2026-09-22 16:10:53.572 +05:00 [INF] 🤖 Training ML model with 1000 candles...
+2026-09-22 16:10:53.616 +05:00 [INF] Running 3-fold cross-validation...
+2026-09-22 16:10:57.679 +05:00 [INF] 📊 CV Accuracy: 49.02 %
+2026-09-22 16:10:58.815 +05:00 [INF] ✅ Model trained & saved. Accuracy=49.02 %
+2026-09-22 16:11:59.704 +05:00 [INF] [BTCUSDT] DOWN 89% | Risk=MEDIUM
+2026-09-22 16:12:00.078 +05:00 [INF] [BTCUSDT] DOWN 89% | Risk=MEDIUM
+2026-09-22 16:14:35.092 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-22 16:14:35.633 +05:00 [INF] ✅ Loaded saved ML model from D:\My Project\MyBotT\MyBotT\BinanceBot.Api\bin\Debug\net8.0\mlnet_model.zip
+2026-09-22 16:14:35.640 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-22 16:14:35.641 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-22 16:14:38.531 +05:00 [INF] Fetching historical data for initial ML training...
+2026-09-22 16:14:40.225 +05:00 [INF] 🤖 Training ML model with 1000 candles...
+2026-09-22 16:14:40.298 +05:00 [INF] Running 3-fold cross-validation...
+2026-09-22 16:14:44.746 +05:00 [INF] 📊 CV Accuracy: 49.02 %
+2026-09-22 16:14:47.112 +05:00 [INF] ✅ Model trained & saved. Accuracy=49.02 %
+2026-09-22 16:15:47.641 +05:00 [INF] [BTCUSDT] DOWN 89% | Risk=MEDIUM
+2026-09-22 16:15:48.040 +05:00 [INF] [BTCUSDT] DOWN 89% | Risk=MEDIUM
+2026-09-22 16:16:47.519 +05:00 [INF] [BTCUSDT] DOWN 36% | Risk=MEDIUM
+2026-09-22 16:16:47.908 +05:00 [INF] [BTCUSDT] DOWN 36% | Risk=MEDIUM
+2026-09-22 16:17:47.509 +05:00 [INF] [BTCUSDT] DOWN 36% | Risk=MEDIUM
+2026-09-22 16:17:47.908 +05:00 [INF] [BTCUSDT] DOWN 36% | Risk=MEDIUM
+2026-09-22 16:26:54.088 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-22 16:26:54.623 +05:00 [INF] ✅ Loaded saved ML model from D:\My Project\MyBotT\MyBotT\BinanceBot.Api\bin\Debug\net8.0\mlnet_model.zip
+2026-09-22 16:26:54.634 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-22 16:26:54.636 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-22 16:33:38.524 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-22 16:33:39.933 +05:00 [INF] ✅ Loaded saved ML model from D:\My Project\MyBotT\MyBotT\BinanceBot.Api\bin\Debug\net8.0\mlnet_model.zip
+2026-09-22 16:33:39.955 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-22 16:33:39.961 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-22 16:33:43.121 +05:00 [INF] Fetching historical data for ML training...
+2026-09-22 16:33:45.027 +05:00 [INF] 🤖 Training ML model with 1000 candles...
+2026-09-22 16:33:45.160 +05:00 [INF] Running 3-fold cross-validation...
+2026-09-22 16:33:46.645 +05:00 [INF] [BTCUSDT] NEUTRAL 1% | Price=$85,949.83 | Risk=MEDIUM
+2026-09-22 16:33:47.205 +05:00 [INF] [BTCUSDT] NEUTRAL 1% | Price=$85,949.83 | Risk=MEDIUM
+2026-09-22 16:33:53.158 +05:00 [INF] 📊 CV Accuracy: 50.93 %
+2026-09-22 16:33:55.898 +05:00 [INF] ✅ Model trained & saved. Accuracy=50.93 %
+2026-09-22 16:34:04.960 +05:00 [INF] [DEMO] BUY BTCUSDT qty=0.000058 @ $85,949.83 | TP: $89,387.82 | SL: $84,230.83 | Balance: $9,995.01
+2026-09-22 16:34:17.645 +05:00 [INF] [BTCUSDT] UP 94% | Price=$85,949.83 | Risk=MEDIUM
+2026-09-22 16:34:18.035 +05:00 [INF] [BTCUSDT] UP 94% | Price=$85,949.83 | Risk=MEDIUM
+2026-09-22 16:34:47.587 +05:00 [INF] [BTCUSDT] UP 94% | Price=$85,949.83 | Risk=MEDIUM
+2026-09-22 16:34:48.003 +05:00 [INF] [BTCUSDT] UP 94% | Price=$85,949.83 | Risk=MEDIUM
+2026-09-22 16:35:17.605 +05:00 [INF] [BTCUSDT] UP 94% | Price=$85,949.83 | Risk=MEDIUM
+2026-09-22 16:35:18.028 +05:00 [INF] [BTCUSDT] UP 94% | Price=$85,949.83 | Risk=MEDIUM
+2026-09-22 16:35:37.350 +05:00 [INF] Trade closed with profit: ¤0.00. Daily PnL: ¤0.00
+2026-09-22 16:35:37.373 +05:00 [INF] [DEMO] CLOSED BTCUSDT @ $85,949.83 | Reason: Manual Exit (Dashboard) | PnL: $0.00 (0.00%) | Balance: $10,000.00
+2026-09-22 16:35:47.614 +05:00 [INF] [BTCUSDT] UP 94% | Price=$85,949.83 | Risk=MEDIUM
+2026-09-22 16:35:47.630 +05:00 [INF] [DEMO] BUY BTCUSDT qty=0.000058 @ $85,949.83 | TP: $89,387.82 | SL: $84,230.83 | Balance: $9,995.01
+2026-09-22 16:35:48.038 +05:00 [INF] [BTCUSDT] UP 94% | Price=$85,949.83 | Risk=MEDIUM
+2026-09-22 18:33:47.068 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-22 18:33:47.949 +05:00 [INF] ✅ Loaded saved ML model from D:\My Project\MyBotT\MyBotT\BinanceBot.Api\bin\Debug\net8.0\mlnet_model.zip
+2026-09-22 18:33:47.961 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-22 18:33:47.963 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-22 18:33:50.797 +05:00 [INF] Fetching historical data for ML training...
+2026-09-22 18:33:51.949 +05:00 [INF] 🤖 Training ML model with 1000 candles...
+2026-09-22 18:33:52.053 +05:00 [INF] Running 3-fold cross-validation...
+2026-09-22 18:33:53.915 +05:00 [INF] [AUTO TRADE] Buying BTCUSDT on low dip @ $85,983.99 (ML 80%, RSI 45.7)
+2026-09-22 18:33:53.946 +05:00 [INF] [DEMO] BUY BTCUSDT qty=0.000058 @ $85,983.99 | TP: $89,423.35 | SL: $84,264.31 | Balance: $9,995.01
+2026-09-22 18:33:57.711 +05:00 [INF] 📊 CV Accuracy: 53.97 %
+2026-09-22 18:33:59.198 +05:00 [INF] ✅ Model trained & saved. Accuracy=53.97 %
+2026-09-22 18:34:45.128 +05:00 [INF] Auto-trading toggled to false
+2026-09-22 18:34:48.227 +05:00 [INF] Auto-trading toggled to true
+2026-09-22 18:37:10.271 +05:00 [INF] Min confidence threshold set to 65%
+2026-09-22 18:37:11.705 +05:00 [INF] Min confidence threshold set to 70%
+2026-09-22 18:43:21.461 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-22 18:43:22.021 +05:00 [INF] ✅ Loaded saved ML model from D:\My Project\MyBotT\MyBotT\BinanceBot.Api\bin\Debug\net8.0\mlnet_model.zip
+2026-09-22 18:43:22.029 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-22 18:43:22.030 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-22 18:43:24.377 +05:00 [INF] Fetching historical data for ML training...
+2026-09-22 18:43:25.059 +05:00 [INF] 🤖 Training ML model with 1000 candles...
+2026-09-22 18:43:25.147 +05:00 [INF] Running 3-fold cross-validation...
+2026-09-22 18:43:27.503 +05:00 [INF] [AUTO TRADE] Buying BTCUSDT on low dip @ $85,830.85 (ML 80%, RSI 45.9)
+2026-09-22 18:43:27.553 +05:00 [INF] [DEMO] BUY BTCUSDT qty=0.000058 @ $85,830.85 | TP: $89,264.08 | SL: $84,114.23 | Balance: $9,995.02
+2026-09-22 18:43:30.335 +05:00 [INF] 📊 CV Accuracy: 53.19 %
+2026-09-22 18:43:32.170 +05:00 [INF] ✅ Model trained & saved. Accuracy=53.19 %
+2026-09-22 18:43:41.133 +05:00 [INF] Auto-trading toggled to false
+2026-09-22 18:43:41.506 +05:00 [INF] Auto-trading toggled to true
+2026-09-22 18:44:46.500 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-22 18:44:47.637 +05:00 [INF] ✅ Loaded saved ML model from D:\My Project\MyBotT\MyBotT\BinanceBot.Api\bin\Debug\net8.0\mlnet_model.zip
+2026-09-22 18:44:47.656 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-22 18:44:47.660 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-22 18:44:50.354 +05:00 [INF] Fetching historical data for ML training...
+2026-09-22 18:44:51.153 +05:00 [INF] 🤖 Training ML model with 1000 candles...
+2026-09-22 18:44:51.236 +05:00 [INF] Running 3-fold cross-validation...
+2026-09-22 18:44:53.612 +05:00 [INF] [AUTO TRADE] Buying BTCUSDT on low dip @ $85,958.01 (ML 96%, RSI 45.9)
+2026-09-22 18:44:53.653 +05:00 [INF] [DEMO] BUY BTCUSDT qty=0.000058 @ $85,958.01 | TP: $89,396.33 | SL: $84,238.85 | Balance: $9,995.01
+2026-09-22 18:44:53.721 +05:00 [ERR] An exception occurred while iterating over the results of a query for context type 'BinanceBot.Data.BotDbContext'.
+System.InvalidOperationException: A second operation was started on this context instance before a previous operation completed. This is usually caused by different threads concurrently using the same instance of DbContext. For more information on how to avoid threading issues with DbContext, see https://go.microsoft.com/fwlink/?linkid=2097913.
+   at Microsoft.EntityFrameworkCore.Infrastructure.Internal.ConcurrencyDetector.EnterCriticalSection()
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+System.InvalidOperationException: A second operation was started on this context instance before a previous operation completed. This is usually caused by different threads concurrently using the same instance of DbContext. For more information on how to avoid threading issues with DbContext, see https://go.microsoft.com/fwlink/?linkid=2097913.
+   at Microsoft.EntityFrameworkCore.Infrastructure.Internal.ConcurrencyDetector.EnterCriticalSection()
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+2026-09-22 18:44:54.037 +05:00 [WRN] Unhandled exception rendering component: A second operation was started on this context instance before a previous operation completed. This is usually caused by different threads concurrently using the same instance of DbContext. For more information on how to avoid threading issues with DbContext, see https://go.microsoft.com/fwlink/?linkid=2097913.
+System.InvalidOperationException: A second operation was started on this context instance before a previous operation completed. This is usually caused by different threads concurrently using the same instance of DbContext. For more information on how to avoid threading issues with DbContext, see https://go.microsoft.com/fwlink/?linkid=2097913.
+   at Microsoft.EntityFrameworkCore.Infrastructure.Internal.ConcurrencyDetector.EnterCriticalSection()
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at BinanceBot.Api.Pages.Dashboard.OnInitializedAsync() in D:\My Project\MyBotT\MyBotT\BinanceBot.Api\Pages\Dashboard.razor:line 516
+   at Microsoft.AspNetCore.Components.ComponentBase.RunInitAndSetParametersAsync()
+2026-09-22 18:44:54.088 +05:00 [ERR] Unhandled exception in circuit 'h-n5DK0z-MxM7VhwOPPIQL5c-tc-0HFNdXJi1l0hqWk'.
+System.InvalidOperationException: A second operation was started on this context instance before a previous operation completed. This is usually caused by different threads concurrently using the same instance of DbContext. For more information on how to avoid threading issues with DbContext, see https://go.microsoft.com/fwlink/?linkid=2097913.
+   at Microsoft.EntityFrameworkCore.Infrastructure.Internal.ConcurrencyDetector.EnterCriticalSection()
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at BinanceBot.Api.Pages.Dashboard.OnInitializedAsync() in D:\My Project\MyBotT\MyBotT\BinanceBot.Api\Pages\Dashboard.razor:line 516
+   at Microsoft.AspNetCore.Components.ComponentBase.RunInitAndSetParametersAsync()
+2026-09-22 18:45:00.055 +05:00 [INF] 📊 CV Accuracy: 53.19 %
+2026-09-22 18:45:02.579 +05:00 [INF] ✅ Model trained & saved. Accuracy=53.19 %
+2026-09-22 18:46:09.683 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-22 18:46:10.100 +05:00 [INF] ✅ Loaded saved ML model from D:\My Project\MyBotT\MyBotT\BinanceBot.Api\bin\Debug\net8.0\mlnet_model.zip
+2026-09-22 18:46:10.107 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-22 18:46:10.108 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-22 18:46:12.066 +05:00 [INF] Fetching historical data for ML training...
+2026-09-22 18:46:12.786 +05:00 [INF] 🤖 Training ML model with 1000 candles...
+2026-09-22 18:46:12.827 +05:00 [INF] Running 3-fold cross-validation...
+2026-09-22 18:46:15.042 +05:00 [INF] [AUTO TRADE] Buying BTCUSDT on low dip @ $85,892.00 (ML 93%, RSI 51.4)
+2026-09-22 18:46:15.081 +05:00 [INF] [DEMO] BUY BTCUSDT qty=0.000116 @ $85,892.00 | TP: $89,327.68 | SL: $84,174.16 | Balance: $9,990.04
+2026-09-22 18:46:17.220 +05:00 [INF] 📊 CV Accuracy: 51.01 %
+2026-09-22 18:46:18.611 +05:00 [INF] ✅ Model trained & saved. Accuracy=51.01 %
+2026-09-22 18:49:01.737 +05:00 [INF] Trade closed with profit: ¤0.01. Daily PnL: ¤0.01
+2026-09-22 18:49:01.747 +05:00 [INF] [DEMO] CLOSED BTCUSDT @ $85,972.01 | Reason: Manual Exit (Dashboard) | PnL: $0.01 (0.09%) | Balance: $10,000.01
+2026-09-22 18:49:11.458 +05:00 [INF] [DEMO] BUY BTCUSDT qty=0.000116 @ $85,994.00 | TP: $89,433.76 | SL: $84,274.12 | Balance: $9,990.03
+2026-09-22 18:55:38.253 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-22 18:55:38.847 +05:00 [INF] ✅ Loaded saved ML model from D:\My Project\MyBotT\MyBotT\BinanceBot.Api\bin\Debug\net8.0\mlnet_model.zip
+2026-09-22 18:55:38.856 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-22 18:55:38.857 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-22 18:55:41.080 +05:00 [INF] Fetching historical data for ML training...
+2026-09-22 18:55:42.202 +05:00 [INF] 🤖 Training ML model with 1000 candles...
+2026-09-22 18:55:42.259 +05:00 [INF] Running 3-fold cross-validation...
+2026-09-22 18:55:46.688 +05:00 [INF] 📊 CV Accuracy: 50.40 %
+2026-09-22 18:55:48.012 +05:00 [INF] ✅ Model trained & saved. Accuracy=50.40 %
+2026-09-22 18:56:14.977 +05:00 [INF] [AUTO TRADE] Buying BTCUSDT on low dip @ $86,134.78 (ML 96%, RSI 51.4)
+2026-09-22 18:56:15.006 +05:00 [INF] [DEMO] BUY BTCUSDT qty=0.000116 @ $86,134.78 | TP: $89,580.17 | SL: $84,412.08 | Balance: $9,990.01
+2026-09-22 19:03:00.848 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-22 19:03:01.633 +05:00 [INF] ✅ Loaded saved ML model from D:\My Project\MyBotT\MyBotT\BinanceBot.Api\bin\Debug\net8.0\mlnet_model.zip
+2026-09-22 19:03:01.643 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-22 19:03:01.646 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-22 19:03:04.088 +05:00 [INF] Fetching historical data for ML training...
+2026-09-22 19:03:05.271 +05:00 [INF] 🤖 Training ML model with 1000 candles...
+2026-09-22 19:03:05.357 +05:00 [INF] Running 3-fold cross-validation...
+2026-09-22 19:03:10.497 +05:00 [INF] 📊 CV Accuracy: 49.52 %
+2026-09-22 19:03:12.398 +05:00 [INF] ✅ Model trained & saved. Accuracy=49.52 %
+2026-09-22 19:05:40.679 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-22 19:05:41.292 +05:00 [INF] ✅ Loaded saved ML model from D:\My Project\MyBotT\MyBotT\BinanceBot.Api\bin\Debug\net8.0\mlnet_model.zip
+2026-09-22 19:05:41.300 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-22 19:05:41.301 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-22 19:05:42.932 +05:00 [INF] Fetching historical data for ML training...
+2026-09-22 19:05:44.163 +05:00 [INF] 🤖 Training ML model with 1000 candles...
+2026-09-22 19:05:44.215 +05:00 [INF] Running 3-fold cross-validation...
+2026-09-22 19:05:49.330 +05:00 [INF] 📊 CV Accuracy: 49.52 %
+2026-09-22 19:05:50.579 +05:00 [INF] ✅ Model trained & saved. Accuracy=49.52 %
+2026-09-22 19:06:45.818 +05:00 [WRN] Chart initialization warning: A task was canceled.
+2026-09-22 19:14:36.770 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-22 19:14:37.878 +05:00 [INF] ✅ Loaded saved ML model from D:\My Project\MyBotT\MyBotT\BinanceBot.Api\bin\Debug\net8.0\mlnet_model.zip
+2026-09-22 19:14:37.896 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-22 19:14:37.900 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-22 19:14:39.791 +05:00 [INF] Fetching historical data for ML training...
+2026-09-22 19:14:41.309 +05:00 [INF] 🤖 Training ML model with 1000 candles...
+2026-09-22 19:14:41.485 +05:00 [INF] Running 3-fold cross-validation...
+2026-09-22 19:14:46.529 +05:00 [INF] 📊 CV Accuracy: 51.57 %
+2026-09-22 19:14:47.912 +05:00 [INF] ✅ Model trained & saved. Accuracy=51.57 %
+2026-09-22 19:15:06.723 +05:00 [INF] Added MUBARAKUSDT to active trading pairs
+2026-09-22 19:15:06.726 +05:00 [INF] Starting WebSocket price feed for: MUBARAKUSDT
+2026-09-22 19:15:07.324 +05:00 [INF] [AUTO TRADE] Skipped buy for MUBARAKUSDT: RSI 58.6 is high. Waiting to buy low.
+2026-09-22 19:15:13.563 +05:00 [INF] [AUTO TRADE] Skipped buy for BTCUSDT: RSI 60.5 is high. Waiting to buy low.
+2026-09-22 19:15:13.947 +05:00 [INF] [AUTO TRADE] Skipped buy for BTCUSDT: RSI 60.5 is high. Waiting to buy low.
+2026-09-22 19:15:15.135 +05:00 [INF] [AUTO TRADE] Skipped buy for MUBARAKUSDT: RSI 58.6 is high. Waiting to buy low.
+2026-09-22 19:15:43.364 +05:00 [INF] [AUTO TRADE] Skipped buy for BTCUSDT: RSI 60.5 is high. Waiting to buy low.
+2026-09-22 19:15:43.766 +05:00 [INF] [AUTO TRADE] Skipped buy for BTCUSDT: RSI 60.5 is high. Waiting to buy low.
+2026-09-22 19:15:44.153 +05:00 [INF] [AUTO TRADE] Skipped buy for MUBARAKUSDT: RSI 58.6 is high. Waiting to buy low.
+2026-09-22 19:21:12.494 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-22 19:21:13.258 +05:00 [INF] ✅ Loaded saved ML model from D:\My Project\MyBotT\MyBotT\BinanceBot.Api\bin\Debug\net8.0\mlnet_model.zip
+2026-09-22 19:21:13.267 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-22 19:21:13.269 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-22 19:21:14.876 +05:00 [INF] Fetching historical data for ML training...
+2026-09-22 19:21:15.508 +05:00 [INF] 🤖 Training ML model with 1000 candles...
+2026-09-22 19:21:15.830 +05:00 [INF] Running 3-fold cross-validation...
+2026-09-22 19:21:21.155 +05:00 [INF] 📊 CV Accuracy: 51.52 %
+2026-09-22 19:21:22.441 +05:00 [INF] ✅ Model trained & saved. Accuracy=51.52 %
+2026-09-22 19:21:48.984 +05:00 [INF] Added MUBARAKUSDT to active trading pairs
+2026-09-22 19:21:48.988 +05:00 [INF] Starting WebSocket price feed for: MUBARAKUSDT
+2026-09-22 19:21:49.487 +05:00 [INF] [AUTO TRADE] Skipped buy for MUBARAKUSDT: RSI 63.2 is high. Waiting to buy low.
+2026-09-22 19:22:18.882 +05:00 [INF] [AUTO TRADE] Skipped buy for MUBARAKUSDT: RSI 63.2 is high. Waiting to buy low.
+2026-09-22 19:22:49.495 +05:00 [INF] [AUTO TRADE] Skipped buy for MUBARAKUSDT: RSI 63.2 is high. Waiting to buy low.
+2026-09-22 19:23:18.932 +05:00 [INF] [AUTO TRADE] Skipped buy for MUBARAKUSDT: RSI 63.2 is high. Waiting to buy low.
+2026-09-22 19:23:48.975 +05:00 [INF] [AUTO TRADE] Skipped buy for MUBARAKUSDT: RSI 63.2 is high. Waiting to buy low.
+2026-09-22 19:24:18.902 +05:00 [INF] [AUTO TRADE] Skipped buy for MUBARAKUSDT: RSI 63.2 is high. Waiting to buy low.

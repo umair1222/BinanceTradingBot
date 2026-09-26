@@ -1,0 +1,19 @@
+2026-09-23 10:55:10.933 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-23 10:55:12.008 +05:00 [INF] ✅ Loaded saved ML model from D:\My Project\MyBotT\MyBotT\BinanceBot.Api\bin\Debug\net8.0\mlnet_model.zip
+2026-09-23 10:55:12.026 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-23 10:55:12.030 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-23 10:55:15.073 +05:00 [INF] Fetching historical data for ML training...
+2026-09-23 10:55:17.938 +05:00 [INF] 🤖 Training ML model with 1000 candles...
+2026-09-23 10:55:18.048 +05:00 [INF] Running 3-fold cross-validation...
+2026-09-23 10:55:27.755 +05:00 [INF] 📊 CV Accuracy: 46.30 %
+2026-09-23 10:55:30.307 +05:00 [INF] ✅ Model trained & saved. Accuracy=46.30 %
+2026-09-23 10:55:36.516 +05:00 [INF] Trading timeframe set to 1m
+2026-09-23 10:55:36.525 +05:00 [INF] Trading timeframe set to 1m
+2026-09-23 10:55:41.991 +05:00 [INF] Added NILUSDT to active trading pairs
+2026-09-23 10:55:41.991 +05:00 [INF] Starting WebSocket price feed for: NILUSDT
+2026-09-23 10:55:42.615 +05:00 [INF] [AUTO TRADE] Skipped buy for NILUSDT: RSI 65.5 is high. Waiting to buy low.
+2026-09-23 10:56:06.125 +05:00 [INF] Trading timeframe set to 3m
+2026-09-23 10:56:06.130 +05:00 [INF] Trading timeframe set to 3m
+2026-09-23 10:56:08.063 +05:00 [INF] Trading timeframe set to 1m
+2026-09-23 10:56:08.067 +05:00 [INF] Trading timeframe set to 1m
+2026-09-23 10:56:16.014 +05:00 [INF] Target Take Profit set to +1%

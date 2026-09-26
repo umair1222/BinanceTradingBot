@@ -1,0 +1,16 @@
+2026-09-26 19:18:26.133 +05:00 [INF] 🤖 Binance Trading Bot started at http://localhost:5000
+2026-09-26 19:18:27.219 +05:00 [INF] ✅ Loaded saved ML model from D:\My Project\MyBotT\MyBotT\BinanceBot.Api\bin\Debug\net8.0\mlnet_model.zip
+2026-09-26 19:18:27.226 +05:00 [INF] 🤖 Trading Engine starting — Mode: Demo
+2026-09-26 19:18:27.228 +05:00 [INF] Starting WebSocket price feed for: BTCUSDT, BTCUSDT
+2026-09-26 19:18:28.768 +05:00 [INF] Fetching historical data for ML training...
+2026-09-26 19:18:29.513 +05:00 [INF] 🤖 Training ML model with 1000 candles...
+2026-09-26 19:18:29.576 +05:00 [INF] Running 3-fold cross-validation...
+2026-09-26 19:18:39.577 +05:00 [INF] 📊 CV Accuracy: 48.25 %
+2026-09-26 19:18:41.101 +05:00 [INF] ✅ Model trained & saved. Accuracy=48.25 %
+2026-09-26 19:24:01.579 +05:00 [INF] Added RAREUSDT to active trading pairs
+2026-09-26 19:24:01.583 +05:00 [INF] Starting WebSocket price feed for: RAREUSDT
+2026-09-26 19:24:02.204 +05:00 [INF] [AUTO TRADE] Buying RAREUSDT on low dip @ $0.02 (ML 84%, RSI 52.5)
+2026-09-26 19:24:02.230 +05:00 [INF] [DEMO] BUY RAREUSDT qty=425.350915 @ $0.02 | TP: $0.02 | SL: $0.02 | Balance: $9,990.00
+2026-09-26 19:24:41.992 +05:00 [INF] Trading timeframe set to 1m
+2026-09-26 19:24:41.993 +05:00 [INF] Trading timeframe set to 1m
+2026-09-26 19:28:47.915 +05:00 [INF] Min confidence threshold set to 60%

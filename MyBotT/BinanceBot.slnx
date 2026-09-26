@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BinanceBot.Api/BinanceBot.Api.csproj" />
+  <Project Path="BinanceBot.Core/BinanceBot.Core.csproj" />
+  <Project Path="BinanceBot.Data/BinanceBot.Data.csproj" />
+  <Project Path="BinanceBot.ML/BinanceBot.ML.csproj" />
+</Solution>

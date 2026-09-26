@@ -1,0 +1,303 @@
+@page "/wallet"
+@using BinanceBot.Core.Interfaces
+@using BinanceBot.Core.Models
+@using BinanceBot.Core.Services
+@using Microsoft.EntityFrameworkCore
+@inject IBinanceService Binance
+@inject IDemoTrader DemoTrader
+@inject NavigationManager Nav
+@inject ILogger<Wallet> Logger
+
+<PageTitle>Binance Wallet &amp; Account Details</PageTitle>
+
+<div class="dashboard">
+
+    <!-- Header with Navigation -->
+    <header class="dash-header">
+        <div class="header-left">
+            <i class="fa-solid fa-wallet header-icon"></i>
+            <h1>Binance Wallet Details</h1>
+            <nav class="header-nav">
+                <a href="/" class="header-nav-link">
+                    <i class="fa-solid fa-chart-line"></i> Live Dashboard
+                </a>
+                <a href="/wallet" class="header-nav-link nav-link-active">
+                    <i class="fa-solid fa-wallet"></i> Binance Wallet
+                </a>
+            </nav>
+        </div>
+        <div class="header-right">
+            <button class="btn-refresh-wallet" @onclick="RefreshWallet" disabled="@IsLoading">
+                <i class="fa-solid fa-arrows-rotate @(IsLoading ? "fa-spin" : "")"></i>
+                @(IsLoading ? "Refreshing..." : "Refresh Balances")
+            </button>
+        </div>
+    </header>
+
+    <!-- Connection / Mode Status Notice -->
+    @if (WalletDetail?.HasValidApiKeys != true)
+    {
+        <div class="wallet-notice">
+            <i class="fa-solid fa-shield-halved" style="color: #6366f1; font-size: 20px;"></i>
+            <div style="flex: 1;">
+                <strong>Demo Virtual Wallet Active:</strong> You are currently viewing the simulated demo wallet with virtual practice funds ($10,000.00 USDT).
+                <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">
+                    To connect and display your <strong>real Binance exchange balances</strong>, add your Binance API Key and Secret Key to <code>appsettings.json</code> and click "Refresh Balances".
+                </div>
+            </div>
+            <span class="mode-badge badge-demo">DEMO MODE</span>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(WalletDetail?.StatusMessage) && WalletDetail.IsConnected != true)
+    {
+        <div class="wallet-notice" style="border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.1);">
+            <i class="fa-solid fa-triangle-exclamation" style="color: #ef4444; font-size: 20px;"></i>
+            <div style="flex: 1;">
+                <strong>Connection Status:</strong> @WalletDetail.StatusMessage
+                <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">
+                    Verify that your Binance API key has "Enable Reading" permissions enabled and that the IP whitelist is configured if applicable.
+                </div>
+            </div>
+            <span class="mode-badge badge-live">API ERROR</span>
+        </div>
+    }
+    else
+    {
+        <div class="wallet-notice" style="border-color: rgba(34,197,94,0.4); background: rgba(34,197,94,0.1);">
+            <i class="fa-solid fa-circle-check" style="color: #4ade80; font-size: 20px;"></i>
+            <div style="flex: 1;">
+                <strong>Live Binance Spot Wallet Connected:</strong> Successfully linked to your official Binance account.
+                <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">
+                    Account Type: <strong>@WalletDetail?.AccountType</strong> | Spot Trading Allowed: <strong>@(WalletDetail?.CanTrade == true ? "Yes" : "No")</strong>
+                </div>
+            </div>
+            <span class="mode-badge badge-live" style="background: rgba(34,197,94,0.2); color: #4ade80; border-color: #22c55e;">LIVE CONNECTED</span>
+        </div>
+    }
+
+    <!-- Hero Balance Cards -->
+    <div class="price-bar">
+        <div class="price-item">
+            <span class="price-label">Total Portfolio Value</span>
+            <span class="price-value" style="color: #4ade80;">
+                $@TotalPortfolioValue.ToString("N2")
+            </span>
+            <span style="font-size: 11px; color: var(--text-secondary);">Estimated Net Worth (USDT)</span>
+        </div>
+
+        <div class="price-item">
+            <span class="price-label">Available Liquid USDT</span>
+            <span class="price-value">
+                $@LiquidUsdt.ToString("N2")
+            </span>
+            <span style="font-size: 11px; color: var(--text-secondary);">Ready for immediate orders</span>
+        </div>
+
+        <div class="price-item">
+            <span class="price-label">Locked in Orders</span>
+            <span class="price-value" style="color: #f59e0b;">
+                $@LockedUsdt.ToString("N2")
+            </span>
+            <span style="font-size: 11px; color: var(--text-secondary);">Tied in open limit orders</span>
+        </div>
+
+        <div class="price-item">
+            <span class="price-label">Assets with Balances</span>
+            <span class="price-value" style="font-size: 20px;">
+                @if (WalletDetail?.IsConnected == true)
+                {
+                    <span>@WalletDetail.Balances.Count Coins</span>
+                }
+                else
+                {
+                    <span>@(ActiveBtcHolding > 0 ? "2 Assets (USDT, BTC)" : "1 Asset (USDT)")</span>
+                }
+            </span>
+            <span style="font-size: 11px; color: var(--text-secondary);">
+                Last synced: @(WalletDetail?.LastUpdated.ToLocalTime().ToString("HH:mm:ss") ?? DateTime.Now.ToString("HH:mm:ss"))
+            </span>
+        </div>
+    </div>
+
+    <!-- Asset Holdings Table Card -->
+    <div class="card wallet-card">
+        <div class="wallet-header">
+            <div class="wallet-title">
+                <i class="fa-solid fa-coins" style="color: var(--accent);"></i>
+                <span>Cryptocurrency Asset Breakdown</span>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <input type="text"
+                       placeholder="Search asset (e.g. BTC, USDT)..."
+                       class="wallet-search-input"
+                       @bind="SearchTerm"
+                       @bind:event="oninput" />
+            </div>
+        </div>
+
+        <table class="trades-table">
+            <thead>
+                <tr>
+                    <th>Asset</th>
+                    <th>Available (Free)</th>
+                    <th>In Orders (Locked)</th>
+                    <th>Total Holding</th>
+                    <th>Estimated Value (USDT)</th>
+                    <th>Portfolio Share</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (WalletDetail?.IsConnected == true && FilteredBalances.Any())
+                {
+                    @foreach (var asset in FilteredBalances)
+                    {
+                        var share = WalletDetail.TotalEstimatedUsdt > 0
+                            ? (asset.EstimatedUsdtValue / WalletDetail.TotalEstimatedUsdt) * 100m
+                            : 0;
+
+                        <tr class="trade-row">
+                            <td>
+                                <span class="wallet-asset-badge">@asset.Asset</span>
+                            </td>
+                            <td>@asset.Free.ToString("G8")</td>
+                            <td>@asset.Locked.ToString("G8")</td>
+                            <td><strong>@asset.Total.ToString("G8")</strong></td>
+                            <td class="text-green" style="font-weight: 700;">$@asset.EstimatedUsdtValue.ToString("N2")</td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <div style="flex: 1; height: 6px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; min-width: 50px;">
+                                        <div style="width: @Math.Min(share, 100)%; height: 100%; background: #6366f1;"></div>
+                                    </div>
+                                    <span style="font-size: 11px; color: var(--text-secondary); width: 38px;">@share.ToString("F1")%</span>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else if (WalletDetail?.IsConnected == true && !FilteredBalances.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="no-data">No assets found matching "@SearchTerm"</td>
+                    </tr>
+                }
+                else
+                {
+                    <!-- Demo Virtual Balances -->
+                    <tr class="trade-row">
+                        <td>
+                            <span class="wallet-asset-badge">USDT</span>
+                            <span style="font-size: 11px; color: var(--text-muted); margin-left: 6px;">(Tether - Demo)</span>
+                        </td>
+                        <td>$@DemoTrader.Wallet.Balance.ToString("N2")</td>
+                        <td>$0.00</td>
+                        <td><strong>$@DemoTrader.Wallet.Balance.ToString("N2")</strong></td>
+                        <td class="text-green" style="font-weight: 700;">$@DemoTrader.Wallet.Balance.ToString("N2")</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="flex: 1; height: 6px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; min-width: 50px;">
+                                    <div style="width: 100%; height: 100%; background: #6366f1;"></div>
+                                </div>
+                                <span style="font-size: 11px; color: var(--text-secondary); width: 38px;">100%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    @if (ActiveBtcHolding > 0)
+                    {
+                        var btcVal = ActiveBtcHolding * CurrentBtcPrice;
+                        var totalVal = DemoTrader.Wallet.Balance + btcVal;
+                        var btcShare = totalVal > 0 ? (btcVal / totalVal) * 100m : 0;
+
+                        <tr class="trade-row">
+                            <td>
+                                <span class="wallet-asset-badge" style="background: rgba(245,158,11,0.15); color: #fbbf24;">BTC</span>
+                                <span style="font-size: 11px; color: var(--text-muted); margin-left: 6px;">(Bitcoin - In Trade)</span>
+                            </td>
+                            <td>0.00000000</td>
+                            <td>@ActiveBtcHolding.ToString("F6")</td>
+                            <td><strong>@ActiveBtcHolding.ToString("F6")</strong></td>
+                            <td class="text-green" style="font-weight: 700;">$@btcVal.ToString("N2")</td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <div style="flex: 1; height: 6px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; min-width: 50px;">
+                                        <div style="width: @btcShare%; height: 100%; background: #fbbf24;"></div>
+                                    </div>
+                                    <span style="font-size: 11px; color: var(--text-secondary); width: 38px;">@btcShare.ToString("F1")%</span>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Quick Navigation Footer -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+        <a href="/" class="btn-test-buy" style="text-decoration: none;">
+            <i class="fa-solid fa-arrow-left"></i> Return to Live Trading Dashboard
+        </a>
+        <span style="font-size: 12px; color: var(--text-muted);">
+            Data secured via local Binance REST Client. Never share your secret keys.
+        </span>
+    </div>
+
+</div>
+
+@code {
+    private BinanceWalletDetail? WalletDetail { get; set; }
+    private bool IsLoading { get; set; } = false;
+    private string SearchTerm { get; set; } = string.Empty;
+
+    private decimal CurrentBtcPrice { get; set; }
+    private decimal ActiveBtcHolding { get; set; }
+
+    private decimal TotalPortfolioValue => WalletDetail?.IsConnected == true
+        ? WalletDetail.TotalEstimatedUsdt
+        : (DemoTrader.Wallet.Balance + (ActiveBtcHolding * CurrentBtcPrice));
+
+    private decimal LiquidUsdt => WalletDetail?.IsConnected == true
+        ? (WalletDetail.Balances.FirstOrDefault(b => b.Asset == "USDT")?.Free ?? 0)
+        : DemoTrader.Wallet.Balance;
+
+    private decimal LockedUsdt => WalletDetail?.IsConnected == true
+        ? WalletDetail.Balances.Sum(b => b.Locked * (b.Asset == "USDT" ? 1 : b.EstimatedUsdtValue / (b.Total > 0 ? b.Total : 1)))
+        : 0;
+
+    private IEnumerable<WalletAssetBalance> FilteredBalances =>
+        WalletDetail?.Balances == null
+            ? Enumerable.Empty<WalletAssetBalance>()
+            : string.IsNullOrWhiteSpace(SearchTerm)
+                ? WalletDetail.Balances
+                : WalletDetail.Balances.Where(b => b.Asset.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadWalletData();
+    }
+
+    private async Task LoadWalletData()
+    {
+        IsLoading = true;
+        try
+        {
+            CurrentBtcPrice = await Binance.GetCurrentPriceAsync("BTCUSDT");
+            var pos = DemoTrader.GetActivePosition("BTCUSDT");
+            ActiveBtcHolding = pos?.Quantity ?? DemoTrader.Wallet.GetHolding("BTCUSDT");
+
+            WalletDetail = await Binance.GetWalletDetailAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error loading wallet details");
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private async Task RefreshWallet()
+    {
+        await LoadWalletData();
+    }
+}

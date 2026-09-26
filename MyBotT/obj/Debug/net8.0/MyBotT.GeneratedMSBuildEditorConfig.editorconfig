@@ -1,0 +1,100 @@
+is_global = true
+build_property.TargetFramework = net8.0
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v8.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property.EntryPointFilePath = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = MyBotT
+build_property.RootNamespace = MyBotT
+build_property.ProjectDir = D:\My Project\MyBotT\MyBotT\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 8.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = D:\My Project\MyBotT\MyBotT
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 8.0
+build_property.EnableCodeStyleSeverity = 
+
+[D:/My Project/MyBotT/MyBotT/BinanceBot.Api/App.razor]
+build_metadata.AdditionalFiles.TargetPath = QmluYW5jZUJvdC5BcGlcQXBwLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/My Project/MyBotT/MyBotT/BinanceBot.Api/Pages/Counter.razor]
+build_metadata.AdditionalFiles.TargetPath = QmluYW5jZUJvdC5BcGlcUGFnZXNcQ291bnRlci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/My Project/MyBotT/MyBotT/BinanceBot.Api/Pages/Dashboard.razor]
+build_metadata.AdditionalFiles.TargetPath = QmluYW5jZUJvdC5BcGlcUGFnZXNcRGFzaGJvYXJkLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/My Project/MyBotT/MyBotT/BinanceBot.Api/Pages/FetchData.razor]
+build_metadata.AdditionalFiles.TargetPath = QmluYW5jZUJvdC5BcGlcUGFnZXNcRmV0Y2hEYXRhLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/My Project/MyBotT/MyBotT/BinanceBot.Api/Pages/Index.razor]
+build_metadata.AdditionalFiles.TargetPath = QmluYW5jZUJvdC5BcGlcUGFnZXNcSW5kZXgucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/My Project/MyBotT/MyBotT/BinanceBot.Api/Pages/_Imports.razor]
+build_metadata.AdditionalFiles.TargetPath = QmluYW5jZUJvdC5BcGlcUGFnZXNcX0ltcG9ydHMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/My Project/MyBotT/MyBotT/BinanceBot.Api/Shared/SurveyPrompt.razor]
+build_metadata.AdditionalFiles.TargetPath = QmluYW5jZUJvdC5BcGlcU2hhcmVkXFN1cnZleVByb21wdC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/My Project/MyBotT/MyBotT/BinanceBot.Api/_Imports.razor]
+build_metadata.AdditionalFiles.TargetPath = QmluYW5jZUJvdC5BcGlcX0ltcG9ydHMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/My Project/MyBotT/MyBotT/BinanceBot.Api/Shared/MainLayout.razor]
+build_metadata.AdditionalFiles.TargetPath = QmluYW5jZUJvdC5BcGlcU2hhcmVkXE1haW5MYXlvdXQucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-cb99e13im3
+
+[D:/My Project/MyBotT/MyBotT/BinanceBot.Api/Shared/NavMenu.razor]
+build_metadata.AdditionalFiles.TargetPath = QmluYW5jZUJvdC5BcGlcU2hhcmVkXE5hdk1lbnUucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-2utgq548hm
+
+[D:/My Project/MyBotT/MyBotT/BinanceBot.Api/Pages/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = QmluYW5jZUJvdC5BcGlcUGFnZXNcRXJyb3IuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/My Project/MyBotT/MyBotT/BinanceBot.Api/Pages/_Host.cshtml]
+build_metadata.AdditionalFiles.TargetPath = QmluYW5jZUJvdC5BcGlcUGFnZXNcX0hvc3QuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/My Project/MyBotT/MyBotT/Views/Home/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/My Project/MyBotT/MyBotT/Views/Home/Privacy.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/My Project/MyBotT/MyBotT/Views/Shared/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/My Project/MyBotT/MyBotT/Views/Shared/_ValidationScriptsPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/My Project/MyBotT/MyBotT/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/My Project/MyBotT/MyBotT/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/My Project/MyBotT/MyBotT/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = b-wm4q2uxdbu

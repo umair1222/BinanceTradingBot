@@ -1,0 +1,17 @@
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\obj\Debug\net8.0\BinanceBot.Core.csproj.AssemblyReference.cache
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\obj\Debug\net8.0\BinanceBot.Core.GeneratedMSBuildEditorConfig.editorconfig
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\obj\Debug\net8.0\BinanceBot.Core.AssemblyInfoInputs.cache
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\obj\Debug\net8.0\BinanceBot.Core.AssemblyInfo.cs
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\obj\Debug\net8.0\BinanceBot.Core.csproj.CoreCompileInputs.cache
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\bin\Debug\net8.0\BinanceBot.Core.deps.json
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\bin\Debug\net8.0\BinanceBot.Core.dll
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\bin\Debug\net8.0\BinanceBot.Core.pdb
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\bin\Debug\net8.0\BinanceBot.Data.dll
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\bin\Debug\net8.0\BinanceBot.ML.dll
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\bin\Debug\net8.0\BinanceBot.Data.pdb
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\bin\Debug\net8.0\BinanceBot.ML.pdb
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\obj\Debug\net8.0\BinanceB.F6330D29.Up2Date
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\obj\Debug\net8.0\BinanceBot.Core.dll
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\obj\Debug\net8.0\refint\BinanceBot.Core.dll
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\obj\Debug\net8.0\BinanceBot.Core.pdb
+D:\My Project\MyBotT\MyBotT\BinanceBot.Core\obj\Debug\net8.0\ref\BinanceBot.Core.dll

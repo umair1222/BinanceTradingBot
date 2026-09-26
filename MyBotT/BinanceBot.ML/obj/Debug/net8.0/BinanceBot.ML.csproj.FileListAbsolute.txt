@@ -1,0 +1,12 @@
+D:\My Project\MyBotT\MyBotT\BinanceBot.ML\bin\Debug\net8.0\BinanceBot.ML.deps.json
+D:\My Project\MyBotT\MyBotT\BinanceBot.ML\bin\Debug\net8.0\BinanceBot.ML.dll
+D:\My Project\MyBotT\MyBotT\BinanceBot.ML\bin\Debug\net8.0\BinanceBot.ML.pdb
+D:\My Project\MyBotT\MyBotT\BinanceBot.ML\obj\Debug\net8.0\BinanceBot.ML.csproj.AssemblyReference.cache
+D:\My Project\MyBotT\MyBotT\BinanceBot.ML\obj\Debug\net8.0\BinanceBot.ML.GeneratedMSBuildEditorConfig.editorconfig
+D:\My Project\MyBotT\MyBotT\BinanceBot.ML\obj\Debug\net8.0\BinanceBot.ML.AssemblyInfoInputs.cache
+D:\My Project\MyBotT\MyBotT\BinanceBot.ML\obj\Debug\net8.0\BinanceBot.ML.AssemblyInfo.cs
+D:\My Project\MyBotT\MyBotT\BinanceBot.ML\obj\Debug\net8.0\BinanceBot.ML.csproj.CoreCompileInputs.cache
+D:\My Project\MyBotT\MyBotT\BinanceBot.ML\obj\Debug\net8.0\BinanceBot.ML.dll
+D:\My Project\MyBotT\MyBotT\BinanceBot.ML\obj\Debug\net8.0\refint\BinanceBot.ML.dll
+D:\My Project\MyBotT\MyBotT\BinanceBot.ML\obj\Debug\net8.0\BinanceBot.ML.pdb
+D:\My Project\MyBotT\MyBotT\BinanceBot.ML\obj\Debug\net8.0\ref\BinanceBot.ML.dll

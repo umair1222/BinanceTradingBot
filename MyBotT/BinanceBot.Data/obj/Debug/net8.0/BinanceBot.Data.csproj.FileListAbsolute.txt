@@ -1,0 +1,14 @@
+D:\My Project\MyBotT\MyBotT\BinanceBot.Data\bin\Debug\net8.0\BinanceBot.Data.deps.json
+D:\My Project\MyBotT\MyBotT\BinanceBot.Data\bin\Debug\net8.0\BinanceBot.Data.runtimeconfig.json
+D:\My Project\MyBotT\MyBotT\BinanceBot.Data\bin\Debug\net8.0\BinanceBot.Data.dll
+D:\My Project\MyBotT\MyBotT\BinanceBot.Data\bin\Debug\net8.0\BinanceBot.Data.pdb
+D:\My Project\MyBotT\MyBotT\BinanceBot.Data\obj\Debug\net8.0\BinanceBot.Data.csproj.AssemblyReference.cache
+D:\My Project\MyBotT\MyBotT\BinanceBot.Data\obj\Debug\net8.0\BinanceBot.Data.GeneratedMSBuildEditorConfig.editorconfig
+D:\My Project\MyBotT\MyBotT\BinanceBot.Data\obj\Debug\net8.0\BinanceBot.Data.AssemblyInfoInputs.cache
+D:\My Project\MyBotT\MyBotT\BinanceBot.Data\obj\Debug\net8.0\BinanceBot.Data.AssemblyInfo.cs
+D:\My Project\MyBotT\MyBotT\BinanceBot.Data\obj\Debug\net8.0\BinanceBot.Data.csproj.CoreCompileInputs.cache
+D:\My Project\MyBotT\MyBotT\BinanceBot.Data\obj\Debug\net8.0\BinanceBot.Data.dll
+D:\My Project\MyBotT\MyBotT\BinanceBot.Data\obj\Debug\net8.0\refint\BinanceBot.Data.dll
+D:\My Project\MyBotT\MyBotT\BinanceBot.Data\obj\Debug\net8.0\BinanceBot.Data.pdb
+D:\My Project\MyBotT\MyBotT\BinanceBot.Data\obj\Debug\net8.0\BinanceBot.Data.genruntimeconfig.cache
+D:\My Project\MyBotT\MyBotT\BinanceBot.Data\obj\Debug\net8.0\ref\BinanceBot.Data.dll
